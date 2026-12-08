@@ -43,6 +43,10 @@ jobs:
     assert!(pipeline.triggers.contains(&"workflow_dispatch".to_string()));
     assert!(pipeline.environments.contains(&"production".to_string()));
     assert!(pipeline.environments.contains(&"staging".to_string()));
-    assert!(pipeline.secrets_used.contains(&"AWS_ACCESS_KEY_ID".to_string()));
-    assert!(pipeline.secrets_used.contains(&"SCW_SECRET_KEY".to_string()));
+    assert!(pipeline
+        .secrets_used
+        .contains(&"AWS_ACCESS_KEY_ID".to_string()));
+    assert!(pipeline
+        .secrets_used
+        .contains(&"SCW_SECRET_KEY".to_string()));
 }

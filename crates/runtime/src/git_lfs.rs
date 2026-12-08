@@ -1,9 +1,8 @@
 use crate::{
-    Result,
     command::{git, run},
-    error,
+    error, Result,
 };
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::path::Path;
 use worklens_core::{LargeFileCandidate, LfsFile, LfsLock, LfsStatus};
 
@@ -133,13 +132,18 @@ pub async fn track(root: &Path, pattern: &str) -> Result<Value> {
         Ok(out) => out,
         Err(_) => {
             let attrs_path = root.join(".gitattributes");
-            let mut content = tokio::fs::read_to_string(&attrs_path).await.unwrap_or_default();
+            let mut content = tokio::fs::read_to_string(&attrs_path)
+                .await
+                .unwrap_or_default();
             let entry = format!("{} filter=lfs diff=lfs merge=lfs -text\n", pattern.trim());
             if !content.contains(pattern.trim()) {
                 content.push_str(&entry);
                 tokio::fs::write(&attrs_path, content).await?;
             }
-            format!("Tracking \"{}\" (written to .gitattributes)", pattern.trim())
+            format!(
+                "Tracking \"{}\" (written to .gitattributes)",
+                pattern.trim()
+            )
         }
     };
     Ok(json!({ "success": true, "action": "lfs_track", "pattern": pattern, "output": out }))

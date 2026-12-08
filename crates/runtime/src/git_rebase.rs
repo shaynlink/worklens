@@ -1,9 +1,8 @@
 use crate::{
-    Result,
     command::{git, git_with_env},
-    error,
+    error, Result,
 };
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::path::Path;
 use worklens_core::{RebaseItem, RebaseStatus};
 

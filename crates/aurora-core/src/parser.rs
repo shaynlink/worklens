@@ -107,12 +107,12 @@ impl AnsiParser {
                 _ => {
                     if b >= 0x20 {
                         // UTF-8 decode
-                        if let Ok(s) = std::str::from_utf8(&bytes[i..]) {
-                            if let Some(ch) = s.chars().next() {
-                                grid.write_char(ch, &self.template);
-                                i += ch.len_utf8();
-                                continue;
-                            }
+                        if let Ok(s) = std::str::from_utf8(&bytes[i..])
+                            && let Some(ch) = s.chars().next()
+                        {
+                            grid.write_char(ch, &self.template);
+                            i += ch.len_utf8();
+                            continue;
                         }
                         grid.write_char(b as char, &self.template);
                     }

@@ -351,7 +351,11 @@ impl Service {
                 let session = self.store.db.system();
                 let gstore =
                     lilia_graph::GraphStore::new(session.graph(&format!("repo:{}", repo.id)));
-                if gstore.list_nodes(None, Some(1)).unwrap_or_default().is_empty() {
+                if gstore
+                    .list_nodes(None, Some(1))
+                    .unwrap_or_default()
+                    .is_empty()
+                {
                     for node in &graph.nodes {
                         let metadata = serde_json::to_value(node).unwrap_or_default();
                         let _ = gstore.set_node(&node.id, &node.kind, &metadata);

@@ -1,10 +1,11 @@
 use crate::{
-    Result, error,
-    github::{Github, valid_slug},
+    error,
+    github::{valid_slug, Github},
+    Result,
 };
 use serde_json::Value;
 use std::{collections::BTreeSet, time::Duration};
-use tokio::time::{Instant, timeout, timeout_at};
+use tokio::time::{timeout, timeout_at, Instant};
 use worklens_core::*;
 
 fn revision(pr: &Value, repo: &str) -> Result<PrRevision> {

@@ -1,4 +1,4 @@
-use crate::{Result, catalog, paths};
+use crate::{catalog, paths, Result};
 use std::path::Path;
 use worklens_core::Document;
 

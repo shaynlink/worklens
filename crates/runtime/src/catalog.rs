@@ -1,4 +1,4 @@
-use crate::{Result, command, paths};
+use crate::{command, paths, Result};
 use serde_json::Value;
 use std::{collections::BTreeMap, path::Path};
 use worklens_core::*;
@@ -33,7 +33,9 @@ pub async fn collect(repo: &Repository) -> Result<Graph> {
     if root.join("pnpm-workspace.yaml").exists() && repo.trusted {
         match crate::catalog_pnpm::collect(root).await {
             Ok(pnpm) => merge(&mut graph, pnpm),
-            Err(e) => graph.sources.push(Provenance::unavailable("pnpm", &e.to_string())),
+            Err(e) => graph
+                .sources
+                .push(Provenance::unavailable("pnpm", &e.to_string())),
         }
     }
     graph.components = worklens_core::graph_components::detect(&graph);

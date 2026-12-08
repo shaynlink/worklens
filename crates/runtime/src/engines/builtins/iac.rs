@@ -1,4 +1,8 @@
-use crate::{Result, command, engines::traits::{EngineContext, ToolingEngine}};
+use crate::{
+    command,
+    engines::traits::{EngineContext, ToolingEngine},
+    Result,
+};
 use async_trait::async_trait;
 use std::path::Path;
 use worklens_core::{EngineKind, Repository, ToolStatus};
@@ -49,7 +53,11 @@ impl ToolingEngine for IacEngine {
                 return ToolStatus {
                     tool: bin.into(),
                     available: true,
-                    version: String::from_utf8_lossy(&out).lines().next().unwrap_or("").to_string(),
+                    version: String::from_utf8_lossy(&out)
+                        .lines()
+                        .next()
+                        .unwrap_or("")
+                        .to_string(),
                 };
             }
         }
@@ -68,7 +76,10 @@ impl ToolingEngine for IacEngine {
         _context: &EngineContext,
     ) -> Result<serde_json::Value> {
         let root = Path::new(&repo.path);
-        let bin = if command::run(&std::path::PathBuf::from("/"), "tofu", &["version"]).await.is_ok() {
+        let bin = if command::run(&std::path::PathBuf::from("/"), "tofu", &["version"])
+            .await
+            .is_ok()
+        {
             "tofu"
         } else {
             "terraform"
@@ -85,7 +96,9 @@ impl ToolingEngine for IacEngine {
                 let val: serde_json::Value = serde_json::from_slice(&out)?;
                 Ok(val)
             }
-            _ => Ok(serde_json::json!({ "error": format!("Unsupported IaC action: {action}") })),
+            _ => Ok(serde_json::json!({
+                "error": format!("Unsupported IaC action: {action}")
+            })),
         }
     }
 }

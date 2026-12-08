@@ -1,4 +1,8 @@
-use crate::{Result, command, engines::traits::{EngineContext, ToolingEngine}};
+use crate::{
+    command,
+    engines::traits::{EngineContext, ToolingEngine},
+    Result,
+};
 use async_trait::async_trait;
 use std::path::Path;
 use worklens_core::{EngineKind, Repository, ToolStatus};
@@ -60,11 +64,27 @@ impl ToolingEngine for NxEngine {
             "affected" => {
                 let base = params["base"].as_str().unwrap_or("main");
                 let head = params["head"].as_str().unwrap_or("HEAD");
-                let out = command::run(root, "nx", &["show", "projects", "--affected", "--base", base, "--head", head, "--json"]).await?;
+                let out = command::run(
+                    root,
+                    "nx",
+                    &[
+                        "show",
+                        "projects",
+                        "--affected",
+                        "--base",
+                        base,
+                        "--head",
+                        head,
+                        "--json",
+                    ],
+                )
+                .await?;
                 let val: serde_json::Value = serde_json::from_slice(&out)?;
                 Ok(val)
             }
-            _ => Ok(serde_json::json!({ "error": format!("Unsupported nx action: {action}") })),
+            _ => Ok(serde_json::json!({
+                "error": format!("Unsupported nx action: {action}")
+            })),
         }
     }
 }

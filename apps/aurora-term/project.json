@@ -1,0 +1,34 @@
+{
+  "name": "aurora-term",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/aurora-term/src",
+  "projectType": "application",
+  "tags": ["app", "ferro", "terminal", "multi-platform"],
+  "targets": {
+    "check": {
+      "inputs": ["engineSources"],
+      "command": "cargo check -p aurora-term"
+    },
+    "test": {
+      "inputs": ["engineSources"],
+      "command": "cargo test -p aurora-term -p aurora-core -p aurora-blocks -p aurora-mux -p aurora-tools -p aurora-canvas -p aurora-render -p aurora-bridge"
+    },
+    "lint": {
+      "inputs": ["engineSources"],
+      "command": "cargo clippy -p aurora-term --all-targets -- -D warnings"
+    },
+    "dev": {
+      "command": "ferro dev macos --project apps/aurora-term",
+      "continuous": true,
+      "cache": false
+    },
+    "build": {
+      "inputs": ["engineSources"],
+      "command": "ferro build macos --release --project apps/aurora-term"
+    },
+    "bundle": {
+      "command": "ferro package macos --project apps/aurora-term --arch arm64 --format zip --ad-hoc",
+      "cache": false
+    }
+  }
+}

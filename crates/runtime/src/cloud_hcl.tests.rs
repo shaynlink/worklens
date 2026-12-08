@@ -54,17 +54,29 @@ fn test_parse_terraform_content() {
     assert_eq!(parsed.backends[0].backend_type, "s3");
     assert_eq!(parsed.resources.len(), 3);
 
-    let s3 = parsed.resources.iter().find(|r| r.name == "app_storage").unwrap();
+    let s3 = parsed
+        .resources
+        .iter()
+        .find(|r| r.name == "app_storage")
+        .unwrap();
     assert_eq!(s3.provider, CloudProvider::Aws);
     assert_eq!(s3.category, CloudResourceCategory::Storage);
     assert_eq!(s3.environment.as_deref(), Some("production"));
 
-    let scw = parsed.resources.iter().find(|r| r.name == "api_server").unwrap();
+    let scw = parsed
+        .resources
+        .iter()
+        .find(|r| r.name == "api_server")
+        .unwrap();
     assert_eq!(scw.provider, CloudProvider::Scaleway);
     assert_eq!(scw.category, CloudResourceCategory::Compute);
     assert_eq!(scw.dependencies, vec!["scaleway_vpc_private_network.pn"]);
 
-    let gcp = parsed.resources.iter().find(|r| r.name == "worker").unwrap();
+    let gcp = parsed
+        .resources
+        .iter()
+        .find(|r| r.name == "worker")
+        .unwrap();
     assert_eq!(gcp.provider, CloudProvider::Gcp);
     assert_eq!(gcp.category, CloudResourceCategory::Compute);
 

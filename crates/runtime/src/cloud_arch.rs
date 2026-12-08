@@ -32,21 +32,33 @@ pub fn build_architecture_graph(
         // Correlate with Scaleway live data if applicable
         if matches!(res.provider, CloudProvider::Scaleway) {
             if let Some(live) = scaleway_live {
-                if let Some(srv) = live.servers.iter().find(|s| s.name == res.name || s.id == res.name) {
+                if let Some(srv) = live
+                    .servers
+                    .iter()
+                    .find(|s| s.name == res.name || s.id == res.name)
+                {
                     status = Some(srv.status.clone());
                     is_live = true;
                     if let Some(ip) = &srv.public_ip {
                         metadata.insert("public_ip".to_string(), ip.clone());
                     }
                     metadata.insert("commercial_type".to_string(), srv.commercial_type.clone());
-                } else if let Some(db) = live.databases.iter().find(|d| d.name == res.name || d.id == res.name) {
+                } else if let Some(db) = live
+                    .databases
+                    .iter()
+                    .find(|d| d.name == res.name || d.id == res.name)
+                {
                     status = Some(db.status.clone());
                     is_live = true;
                     metadata.insert("engine".to_string(), db.engine.clone());
                     if let Some(ep) = &db.endpoint {
                         metadata.insert("endpoint".to_string(), ep.clone());
                     }
-                } else if let Some(k8s) = live.k8s_clusters.iter().find(|c| c.name == res.name || c.id == res.name) {
+                } else if let Some(k8s) = live
+                    .k8s_clusters
+                    .iter()
+                    .find(|c| c.name == res.name || c.id == res.name)
+                {
                     status = Some(k8s.status.clone());
                     is_live = true;
                     metadata.insert("k8s_version".to_string(), k8s.version.clone());
@@ -83,7 +95,11 @@ pub fn build_architecture_graph(
             id: m_id,
             name: m.name.clone(),
             node_type: "module".to_string(),
-            provider: m.providers.first().cloned().unwrap_or(CloudProvider::Other("module".into())),
+            provider: m
+                .providers
+                .first()
+                .cloned()
+                .unwrap_or(CloudProvider::Other("module".into())),
             category: CloudResourceCategory::Other,
             environment: None,
             status: Some("module".to_string()),
@@ -105,7 +121,11 @@ pub fn build_architecture_graph(
             id: p_id,
             name: p.name.clone(),
             node_type: "pipeline".to_string(),
-            provider: p.providers.first().cloned().unwrap_or(CloudProvider::Other("github".into())),
+            provider: p
+                .providers
+                .first()
+                .cloned()
+                .unwrap_or(CloudProvider::Other("github".into())),
             category: CloudResourceCategory::Other,
             environment: p.environments.first().cloned(),
             status: Some("active".to_string()),
@@ -145,13 +165,21 @@ pub fn build_architecture_graph(
     // 5. Build Dependency Edges
     for res in resources {
         for dep in &res.dependencies {
-            let relation = if dep.contains("vpc") || dep.contains("subnet") || dep.contains("private_network") || dep.contains("network") {
+            let relation = if dep.contains("vpc")
+                || dep.contains("subnet")
+                || dep.contains("private_network")
+                || dep.contains("network")
+            {
                 "network".to_string()
             } else if dep.contains("db") || dep.contains("rdb") || dep.contains("sql") {
                 "database".to_string()
             } else if dep.contains("bucket") || dep.contains("storage") || dep.contains("s3") {
                 "storage".to_string()
-            } else if dep.contains("iam") || dep.contains("role") || dep.contains("policy") || dep.contains("security_group") {
+            } else if dep.contains("iam")
+                || dep.contains("role")
+                || dep.contains("policy")
+                || dep.contains("security_group")
+            {
                 "security".to_string()
             } else if dep.starts_with("module.") {
                 "module".to_string()
@@ -183,7 +211,11 @@ pub fn build_architecture_graph(
         for res in resources {
             let matches_prov = p.providers.is_empty() || p.providers.contains(&res.provider);
             let matches_env = p.environments.is_empty()
-                || res.environment.as_ref().map(|e| p.environments.contains(e)).unwrap_or(false);
+                || res
+                    .environment
+                    .as_ref()
+                    .map(|e| p.environments.contains(e))
+                    .unwrap_or(false);
 
             if matches_prov && (p.is_iac || matches_env) {
                 edges.push(CloudArchitectureEdge {

@@ -26,7 +26,12 @@ impl ToolingEngine for KubernetesEngine {
     }
 
     fn binaries(&self) -> Vec<String> {
-        vec!["kubectl".into(), "minikube".into(), "kind".into(), "k3s".into()]
+        vec![
+            "kubectl".into(),
+            "minikube".into(),
+            "kind".into(),
+            "k3s".into(),
+        ]
     }
 
     fn manifest_patterns(&self) -> Vec<String> {
@@ -67,10 +72,18 @@ impl ToolingEngine for KubernetesEngine {
     }
 
     async fn diagnose(&self) -> ToolStatus {
-        let output = command::run(&PathBuf::from("/"), "kubectl", &["version", "--client=true", "--output=json"]).await;
+        let output = command::run(
+            &PathBuf::from("/"),
+            "kubectl",
+            &["version", "--client=true", "--output=json"],
+        )
+        .await;
         if let Ok(bytes) = output {
             let version = if let Ok(val) = serde_json::from_slice::<serde_json::Value>(&bytes) {
-                val["clientVersion"]["gitVersion"].as_str().unwrap_or("Client available").to_string()
+                val["clientVersion"]["gitVersion"]
+                    .as_str()
+                    .unwrap_or("Client available")
+                    .to_string()
             } else {
                 String::from_utf8_lossy(&bytes).trim().to_string()
             };
@@ -93,7 +106,9 @@ impl ToolingEngine for KubernetesEngine {
         repo: Option<&Repository>,
     ) -> Result<Option<EngineRealtimeStatus>> {
         let diag = self.diagnose().await;
-        let root = repo.map(|r| PathBuf::from(&r.path)).unwrap_or_else(|| PathBuf::from("/"));
+        let root = repo
+            .map(|r| PathBuf::from(&r.path))
+            .unwrap_or_else(|| PathBuf::from("/"));
 
         if !diag.available {
             return Ok(Some(EngineRealtimeStatus {
@@ -138,7 +153,10 @@ impl ToolingEngine for KubernetesEngine {
                         let name = metadata["name"].as_str().unwrap_or("").to_string();
                         let ns = metadata["namespace"].as_str().unwrap_or("default");
                         let phase = status["phase"].as_str().unwrap_or("Unknown").to_string();
-                        let created = metadata["creationTimestamp"].as_str().unwrap_or("").to_string();
+                        let created = metadata["creationTimestamp"]
+                            .as_str()
+                            .unwrap_or("")
+                            .to_string();
 
                         let mut image = "unknown".to_string();
                         if let Some(containers) = spec["containers"].as_array() {
@@ -163,9 +181,17 @@ impl ToolingEngine for KubernetesEngine {
             }
         }
 
-        let running_count = instances.iter().filter(|i| i.status.eq_ignore_ascii_case("running")).count();
+        let running_count = instances
+            .iter()
+            .filter(|i| i.status.eq_ignore_ascii_case("running"))
+            .count();
         let summary = if is_running {
-            format!("{}/{} pods running in context [{}]", running_count, instances.len(), context_name)
+            format!(
+                "{}/{} pods running in context [{}]",
+                running_count,
+                instances.len(),
+                context_name
+            )
         } else {
             format!("Context [{}] unreachable or cluster down", context_name)
         };
@@ -197,22 +223,27 @@ impl ToolingEngine for KubernetesEngine {
 
         match action {
             "pods" => {
-                let out = command::run(root, "kubectl", &["get", "pods", "-A", "-o", "json"]).await?;
+                let out =
+                    command::run(root, "kubectl", &["get", "pods", "-A", "-o", "json"]).await?;
                 let val: serde_json::Value = serde_json::from_slice(&out)?;
                 Ok(val)
             }
             "deployments" => {
-                let out = command::run(root, "kubectl", &["get", "deployments", "-A", "-o", "json"]).await?;
+                let out =
+                    command::run(root, "kubectl", &["get", "deployments", "-A", "-o", "json"])
+                        .await?;
                 let val: serde_json::Value = serde_json::from_slice(&out)?;
                 Ok(val)
             }
             "services" => {
-                let out = command::run(root, "kubectl", &["get", "services", "-A", "-o", "json"]).await?;
+                let out =
+                    command::run(root, "kubectl", &["get", "services", "-A", "-o", "json"]).await?;
                 let val: serde_json::Value = serde_json::from_slice(&out)?;
                 Ok(val)
             }
             "events" => {
-                let out = command::run(root, "kubectl", &["get", "events", "-A", "-o", "json"]).await?;
+                let out =
+                    command::run(root, "kubectl", &["get", "events", "-A", "-o", "json"]).await?;
                 let val: serde_json::Value = serde_json::from_slice(&out)?;
                 Ok(val)
             }
@@ -226,11 +257,17 @@ impl ToolingEngine for KubernetesEngine {
                     actual_ns = n;
                     actual_pod = p;
                 }
-                let out = command::run(root, "kubectl", &["logs", "--tail", "100", "-n", actual_ns, actual_pod]).await?;
+                let out = command::run(
+                    root,
+                    "kubectl",
+                    &["logs", "--tail", "100", "-n", actual_ns, actual_pod],
+                )
+                .await?;
                 Ok(serde_json::json!({ "podId": pod_id, "logs": String::from_utf8_lossy(&out) }))
             }
             "contexts" => {
-                let out = command::run(root, "kubectl", &["config", "get-contexts", "-o", "name"]).await?;
+                let out = command::run(root, "kubectl", &["config", "get-contexts", "-o", "name"])
+                    .await?;
                 let lines: Vec<String> = String::from_utf8_lossy(&out)
                     .lines()
                     .map(|l| l.trim().to_string())
@@ -244,9 +281,13 @@ impl ToolingEngine for KubernetesEngine {
                     return Err(crate::error("Missing context parameter"));
                 }
                 let out = command::run(root, "kubectl", &["config", "use-context", target]).await?;
-                Ok(serde_json::json!({ "context": target, "output": String::from_utf8_lossy(&out).trim() }))
+                Ok(
+                    serde_json::json!({ "context": target, "output": String::from_utf8_lossy(&out).trim() }),
+                )
             }
-            _ => Ok(serde_json::json!({ "error": format!("Unsupported Kubernetes action: {action}") })),
+            _ => Ok(serde_json::json!({
+                "error": format!("Unsupported Kubernetes action: {action}")
+            })),
         }
     }
 }

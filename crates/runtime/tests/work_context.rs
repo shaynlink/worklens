@@ -73,8 +73,7 @@ async fn confirmed_sources_use_cached_projects_and_scoped_agent_and_worktree_dat
     assert_eq!(records[1]["data"]["id"], "linked");
     assert_eq!(records[2]["data"]["path"], opened.data["path"]);
     assert!(records[2]["data"].get("remotes").is_none());
-    let db = rusqlite::Connection::open(data.path().join("db")).unwrap();
-    db.execute("DELETE FROM _lilia_kv WHERE namespace = 'cache'", []).unwrap();
+    service.db().unwrap().clear_cache().unwrap();
     let unavailable = call(
         &service,
         root.path(),
@@ -86,11 +85,7 @@ async fn confirmed_sources_use_cached_projects_and_scoped_agent_and_worktree_dat
         unavailable.data["items"][0]["sources"][0]["status"],
         "unavailable"
     );
-    assert_eq!(
-        db.query_row("SELECT count(*) FROM _lilia_kv WHERE namespace = 'cache'", [], |r| r.get::<_, u32>(0))
-            .unwrap(),
-        0
-    );
+    assert_eq!(service.db().unwrap().cache_count().unwrap(), 0);
 }
 
 #[tokio::test]
@@ -207,12 +202,7 @@ async fn context_documents_are_confined_partial_and_not_persisted() {
     }
     assert!(!exported.data.to_string().contains("OUTSIDE_SECRET"));
     assert!(!exported.data.to_string().contains("EXCLUDED_SECRET"));
-    let db = rusqlite::Connection::open(data.path().join("db")).unwrap();
-    assert_eq!(
-        db.query_row("SELECT count(*) FROM _lilia_kv WHERE namespace = 'cache'", [], |r| r.get::<_, u32>(0))
-            .unwrap(),
-        0
-    );
+    assert_eq!(service.db().unwrap().cache_count().unwrap(), 0);
     assert_eq!(
         call(
             &service,

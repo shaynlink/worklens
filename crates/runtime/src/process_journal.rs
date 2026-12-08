@@ -23,10 +23,7 @@ impl ProcessJournalManager {
         Self::with_db(log_dir, None)
     }
 
-    pub fn with_db(
-        log_dir: Option<PathBuf>,
-        db: Option<Arc<lilia_db::Database>>,
-    ) -> Self {
+    pub fn with_db(log_dir: Option<PathBuf>, db: Option<Arc<lilia_db::Database>>) -> Self {
         if let Some(ref dir) = log_dir {
             let _ = std::fs::create_dir_all(dir);
         }
@@ -69,10 +66,10 @@ impl ProcessJournalManager {
             }
 
             if let Some(ref db) = self.db {
-                let _ = db.system().fts("process_logs").index(
-                    &entry.id,
-                    &format!("[{process_id}] {}", entry.text),
-                );
+                let _ = db
+                    .system()
+                    .fts("process_logs")
+                    .index(&entry.id, &format!("[{process_id}] {}", entry.text));
             }
 
             buffer.push_back(entry.clone());

@@ -19,7 +19,11 @@ pub trait ToolingEngine: Send + Sync {
 
     async fn detect(&self, root: &Path) -> Result<bool>;
     async fn diagnose(&self) -> ToolStatus;
-    async fn collect_graph(&self, _repo: &Repository, _context: &EngineContext) -> Result<Option<Graph>> {
+    async fn collect_graph(
+        &self,
+        _repo: &Repository,
+        _context: &EngineContext,
+    ) -> Result<Option<Graph>> {
         Ok(None)
     }
     async fn collect_realtime_status(

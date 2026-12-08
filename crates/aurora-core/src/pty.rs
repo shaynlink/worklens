@@ -86,10 +86,10 @@ impl NativePty {
                     libc::close(slave);
                 }
 
-                if let Some(dir) = working_dir {
-                    if let Ok(c_dir) = CString::new(dir) {
-                        libc::chdir(c_dir.as_ptr());
-                    }
+                if let Some(dir) = working_dir
+                    && let Ok(c_dir) = CString::new(dir)
+                {
+                    libc::chdir(c_dir.as_ptr());
                 }
 
                 std::env::set_var("TERM", "xterm-256color");

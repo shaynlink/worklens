@@ -78,15 +78,33 @@ fn test_build_architecture_graph() {
 
     // Verify nodes
     assert_eq!(graph.nodes.len(), 3); // 2 resources + 1 pipeline
-    let api_node = graph.nodes.iter().find(|n| n.id == "scaleway_instance_server.api").unwrap();
+    let api_node = graph
+        .nodes
+        .iter()
+        .find(|n| n.id == "scaleway_instance_server.api")
+        .unwrap();
     assert_eq!(api_node.status.as_deref(), Some("running"));
     assert!(api_node.is_live);
-    assert_eq!(api_node.metadata.get("public_ip").map(String::as_str), Some("51.159.10.20"));
+    assert_eq!(
+        api_node.metadata.get("public_ip").map(String::as_str),
+        Some("51.159.10.20")
+    );
 
     // Verify edges
-    let net_edge = graph.edges.iter().find(|e| e.source == "scaleway_instance_server.api" && e.target == "scaleway_vpc_private_network.pn").unwrap();
+    let net_edge = graph
+        .edges
+        .iter()
+        .find(|e| {
+            e.source == "scaleway_instance_server.api"
+                && e.target == "scaleway_vpc_private_network.pn"
+        })
+        .unwrap();
     assert_eq!(net_edge.relation, "network");
 
-    let deploy_edge = graph.edges.iter().find(|e| e.source == "pipeline:.github/workflows/deploy.yml").unwrap();
+    let deploy_edge = graph
+        .edges
+        .iter()
+        .find(|e| e.source == "pipeline:.github/workflows/deploy.yml")
+        .unwrap();
     assert_eq!(deploy_edge.relation, "deploys");
 }

@@ -1,4 +1,4 @@
-use crate::{Result, error};
+use crate::{error, Result};
 use std::{path::Path, process::Stdio, time::Duration};
 use tokio::{io::AsyncReadExt, process::Command};
 
@@ -168,7 +168,10 @@ pub async fn git_with_stdin(root: &Path, args: &[&str], input: &[u8]) -> Result<
         "--no-pager",
     ];
     safe.extend_from_slice(args);
-    Ok(String::from_utf8_lossy(&run_with_stdin(root, "git", &safe, Some(input)).await?).into_owned())
+    Ok(
+        String::from_utf8_lossy(&run_with_stdin(root, "git", &safe, Some(input)).await?)
+            .into_owned(),
+    )
 }
 
 pub async fn git_with_env(root: &Path, args: &[&str], envs: &[(&str, &str)]) -> Result<String> {

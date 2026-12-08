@@ -292,11 +292,15 @@ async fn schema_items_without_decisions_default_cleanly() {
     let service = Service::new(&path).unwrap();
     create(&service, root.path()).await;
     drop(service);
-    let db = rusqlite::Connection::open(&path).unwrap();
-    db.execute_batch(
-        "UPDATE _lilia_json SET value=json_remove(value,'$.decisions') WHERE space='work_items';",
-    )
-    .unwrap();
+    {
+        let store = worklens_runtime::storage::Store::open(&path).unwrap();
+        for (id, mut value) in store.scan_json("work_items", 100).unwrap() {
+            if let Some(obj) = value.as_object_mut() {
+                obj.remove("decisions");
+            }
+            store.put_json("work_items", &id, value).unwrap();
+        }
+    }
     let service = Service::new(&path).unwrap();
     let shown = call(
         &service,

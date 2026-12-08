@@ -1,4 +1,4 @@
-use crate::{Result, error, github::Github};
+use crate::{error, github::Github, Result};
 use serde_json::json;
 use worklens_core::{CheckAnnotation, CheckRunPayload, CheckRunResult};
 

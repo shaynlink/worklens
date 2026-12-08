@@ -2,8 +2,8 @@ use crate::github::Github;
 use serde_json::json;
 use std::collections::BTreeMap;
 use wiremock::{
-    Mock, MockServer, ResponseTemplate,
     matchers::{header, method, path},
+    Mock, MockServer, ResponseTemplate,
 };
 use worklens_core::{CheckAnnotation, CheckRunPayload, WorkflowDispatchPayload};
 
@@ -60,7 +60,9 @@ async fn test_publish_check_run() {
 async fn test_dispatch_workflow() {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/repos/owner/repo/actions/workflows/ci.yml/dispatches"))
+        .and(path(
+            "/repos/owner/repo/actions/workflows/ci.yml/dispatches",
+        ))
         .respond_with(ResponseTemplate::new(204))
         .mount(&server)
         .await;

@@ -27,9 +27,24 @@ impl Store {
             .map_err(|e| error(format!("Failed to open LiliaDB: {e}")))?;
 
         // Ensure indexes
-        let _ = db.create_index("agents", "by_repo", "$.repositoryId", &IndexOptions::default());
-        let _ = db.create_index("work_items", "by_repo", "$.repositoryId", &IndexOptions::default());
-        let _ = db.create_index("work_items", "by_state", "$.state", &IndexOptions::default());
+        let _ = db.create_index(
+            "agents",
+            "by_repo",
+            "$.repositoryId",
+            &IndexOptions::default(),
+        );
+        let _ = db.create_index(
+            "work_items",
+            "by_repo",
+            "$.repositoryId",
+            &IndexOptions::default(),
+        );
+        let _ = db.create_index(
+            "work_items",
+            "by_state",
+            "$.state",
+            &IndexOptions::default(),
+        );
 
         let store = Self { db: Arc::new(db) };
         let _ = store.ensure_default_profile();
@@ -129,6 +144,61 @@ impl Store {
             expires_at_ms,
         };
         self.batch(&[op])?;
+        Ok(())
+    }
+
+    pub fn cache_count(&self) -> Result<usize> {
+        let entries = self
+            .db
+            .system()
+            .kv_scan("cache", &Scan::all().limit(1000))
+            .map_err(|e| error(format!("LiliaDB error: {e}")))?;
+        Ok(entries.len())
+    }
+
+    pub fn clear_cache(&self) -> Result<()> {
+        let entries = self
+            .db
+            .system()
+            .kv_scan("cache", &Scan::all().limit(1000))
+            .map_err(|e| error(format!("LiliaDB error: {e}")))?;
+        if entries.is_empty() {
+            return Ok(());
+        }
+        let ops: Vec<BatchOperation> = entries
+            .into_iter()
+            .map(|entry| BatchOperation::KvDelete {
+                namespace: "cache".into(),
+                key: entry.key,
+                if_version: None,
+            })
+            .collect();
+        self.batch(&ops)?;
+        Ok(())
+    }
+
+    pub fn scan_json(&self, space: &str, limit: usize) -> Result<Vec<(String, Value)>> {
+        let entries = self
+            .db
+            .system()
+            .json_scan(space, &Scan::all().limit(limit))
+            .map_err(|e| error(format!("LiliaDB error: {e}")))?;
+        Ok(entries
+            .into_iter()
+            .map(|entry| {
+                let value = entry.value();
+                (entry.id, value)
+            })
+            .collect())
+    }
+
+    pub fn put_json(&self, space: &str, id: &str, value: Value) -> Result<()> {
+        self.batch(&[BatchOperation::JsonPut {
+            space: space.into(),
+            id: id.into(),
+            value,
+            if_version: None,
+        }])?;
         Ok(())
     }
 

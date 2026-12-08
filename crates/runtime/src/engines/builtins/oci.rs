@@ -14,7 +14,10 @@ pub struct OciEngine;
 impl OciEngine {
     async fn find_binary(&self) -> Option<&'static str> {
         for bin in ["podman", "nerdctl", "crun"] {
-            if command::run(&PathBuf::from("/"), bin, &["--version"]).await.is_ok() {
+            if command::run(&PathBuf::from("/"), bin, &["--version"])
+                .await
+                .is_ok()
+            {
                 return Some(bin);
             }
         }
@@ -95,7 +98,9 @@ impl ToolingEngine for OciEngine {
         &self,
         repo: Option<&Repository>,
     ) -> Result<Option<EngineRealtimeStatus>> {
-        let root = repo.map(|r| PathBuf::from(&r.path)).unwrap_or_else(|| PathBuf::from("/"));
+        let root = repo
+            .map(|r| PathBuf::from(&r.path))
+            .unwrap_or_else(|| PathBuf::from("/"));
         let bin = match self.find_binary().await {
             Some(b) => b,
             None => {
@@ -132,11 +137,27 @@ impl ToolingEngine for OciEngine {
                     continue;
                 }
                 if let Ok(val) = serde_json::from_str::<serde_json::Value>(trimmed) {
-                    let id = val["Id"].as_str().or_else(|| val["ID"].as_str()).unwrap_or("").to_string();
-                    let name = val["Names"].as_str().or_else(|| val["Name"].as_str()).unwrap_or("").to_string();
-                    let status = val["Status"].as_str().or_else(|| val["State"].as_str()).unwrap_or("").to_string();
+                    let id = val["Id"]
+                        .as_str()
+                        .or_else(|| val["ID"].as_str())
+                        .unwrap_or("")
+                        .to_string();
+                    let name = val["Names"]
+                        .as_str()
+                        .or_else(|| val["Name"].as_str())
+                        .unwrap_or("")
+                        .to_string();
+                    let status = val["Status"]
+                        .as_str()
+                        .or_else(|| val["State"].as_str())
+                        .unwrap_or("")
+                        .to_string();
                     let image = val["Image"].as_str().unwrap_or("").to_string();
-                    let created = val["Created"].as_str().or_else(|| val["CreatedAt"].as_str()).unwrap_or("").to_string();
+                    let created = val["Created"]
+                        .as_str()
+                        .or_else(|| val["CreatedAt"].as_str())
+                        .unwrap_or("")
+                        .to_string();
                     let ports_raw = val["Ports"].as_str().unwrap_or("");
                     let ports = if ports_raw.is_empty() {
                         Vec::new()
@@ -159,8 +180,19 @@ impl ToolingEngine for OciEngine {
             }
         }
 
-        let running_count = instances.iter().filter(|i| i.status.to_lowercase().contains("up") || i.status.to_lowercase().contains("running")).count();
-        let summary = format!("{}/{} OCI containers active ({})", running_count, instances.len(), bin);
+        let running_count = instances
+            .iter()
+            .filter(|i| {
+                i.status.to_lowercase().contains("up")
+                    || i.status.to_lowercase().contains("running")
+            })
+            .count();
+        let summary = format!(
+            "{}/{} OCI containers active ({})",
+            running_count,
+            instances.len(),
+            bin
+        );
 
         Ok(Some(EngineRealtimeStatus {
             engine_id: self.id().to_string(),
@@ -207,7 +239,12 @@ impl ToolingEngine for OciEngine {
                 Ok(serde_json::to_value(list)?)
             }
             "stats" => {
-                let out = command::run(root, bin, &["stats", "--no-stream", "--format", "{{json .}}"]).await?;
+                let out = command::run(
+                    root,
+                    bin,
+                    &["stats", "--no-stream", "--format", "{{json .}}"],
+                )
+                .await?;
                 let text = String::from_utf8_lossy(&out);
                 let list: Vec<serde_json::Value> = text
                     .lines()
@@ -220,21 +257,27 @@ impl ToolingEngine for OciEngine {
                     return Err(crate::error("Missing containerId param"));
                 }
                 let out = command::run(root, bin, &["start", cid]).await?;
-                Ok(serde_json::json!({ "started": cid, "output": String::from_utf8_lossy(&out).trim() }))
+                Ok(
+                    serde_json::json!({ "started": cid, "output": String::from_utf8_lossy(&out).trim() }),
+                )
             }
             "stop" => {
                 if cid.is_empty() {
                     return Err(crate::error("Missing containerId param"));
                 }
                 let out = command::run(root, bin, &["stop", cid]).await?;
-                Ok(serde_json::json!({ "stopped": cid, "output": String::from_utf8_lossy(&out).trim() }))
+                Ok(
+                    serde_json::json!({ "stopped": cid, "output": String::from_utf8_lossy(&out).trim() }),
+                )
             }
             "restart" => {
                 if cid.is_empty() {
                     return Err(crate::error("Missing containerId param"));
                 }
                 let out = command::run(root, bin, &["restart", cid]).await?;
-                Ok(serde_json::json!({ "restarted": cid, "output": String::from_utf8_lossy(&out).trim() }))
+                Ok(
+                    serde_json::json!({ "restarted": cid, "output": String::from_utf8_lossy(&out).trim() }),
+                )
             }
             "logs" => {
                 if cid.is_empty() {
@@ -251,7 +294,9 @@ impl ToolingEngine for OciEngine {
                 let val: serde_json::Value = serde_json::from_slice(&out)?;
                 Ok(val)
             }
-            _ => Ok(serde_json::json!({ "error": format!("Unsupported OCI action: {action}") })),
+            _ => Ok(serde_json::json!({
+                "error": format!("Unsupported OCI action: {action}")
+            })),
         }
     }
 }

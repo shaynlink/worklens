@@ -1,4 +1,8 @@
-use crate::{Result, command, engines::traits::{EngineContext, ToolingEngine}};
+use crate::{
+    command,
+    engines::traits::{EngineContext, ToolingEngine},
+    Result,
+};
 use async_trait::async_trait;
 use std::path::Path;
 use worklens_core::{EngineKind, Repository, ToolStatus};
@@ -53,15 +57,24 @@ impl ToolingEngine for CargoEngine {
         let root = Path::new(&repo.path);
         match action {
             "metadata" => {
-                let out = command::run(root, "cargo", &["metadata", "--format-version", "1", "--no-deps"]).await?;
+                let out = command::run(
+                    root,
+                    "cargo",
+                    &["metadata", "--format-version", "1", "--no-deps"],
+                )
+                .await?;
                 let val: serde_json::Value = serde_json::from_slice(&out)?;
                 Ok(val)
             }
             "check" => {
                 let out = command::run(root, "cargo", &["check", "--message-format=json"]).await?;
-                Ok(serde_json::json!({ "output": String::from_utf8_lossy(&out) }))
+                Ok(serde_json::json!({
+                    "output": String::from_utf8_lossy(&out)
+                }))
             }
-            _ => Ok(serde_json::json!({ "error": format!("Unsupported cargo action: {action}") })),
+            _ => Ok(serde_json::json!({
+                "error": format!("Unsupported cargo action: {action}")
+            })),
         }
     }
 }

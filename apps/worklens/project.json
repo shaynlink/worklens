@@ -1,0 +1,36 @@
+{
+  "name": "worklens-desktop",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/worklens/macos/src",
+  "projectType": "application",
+  "tags": ["app", "ferro", "multi-platform"],
+  "targets": {
+    "check": {
+      "inputs": ["engineSources"],
+      "command": "cargo check -p worklens-macos"
+    },
+    "test": {
+      "inputs": ["engineSources"],
+      "command": "cargo test -p worklens-macos -p worklens-desktop-core -p worklens-ui-kit"
+    },
+    "lint": {
+      "inputs": ["engineSources"],
+      "command": "cargo clippy -p worklens-macos --all-targets -- -D warnings"
+    },
+    "dev": {
+      "command": "ferro dev macos --project apps/worklens",
+      "continuous": true,
+      "cache": false
+    },
+    "build": {
+      "inputs": ["engineSources"],
+      "command": "ferro build macos --release --project apps/worklens",
+      "dependsOn": [{ "projects": ["engine"], "target": "build" }]
+    },
+    "bundle": {
+      "command": "ferro package macos --project apps/worklens --arch arm64 --format zip --ad-hoc",
+      "dependsOn": [{ "projects": ["engine"], "target": "build" }],
+      "cache": false
+    }
+  }
+}

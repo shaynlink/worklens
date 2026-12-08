@@ -1,7 +1,6 @@
 use crate::{
-    Result,
     command::{git, git_with_stdin},
-    error,
+    error, Result,
 };
 use serde_json::Value;
 use std::path::Path;
@@ -160,9 +159,13 @@ pub async fn execute_action(root: &Path, params: &Value) -> Result<Value> {
             }
             args.push(sha);
             match git(root, &args).await {
-                Ok(out) => Ok(serde_json::json!({ "success": true, "action": "cherry_pick", "sha": sha, "output": out })),
+                Ok(out) => Ok(
+                    serde_json::json!({ "success": true, "action": "cherry_pick", "sha": sha, "output": out }),
+                ),
                 Err(err) => {
-                    let git_dir_str = git(root, &["rev-parse", "--git-dir"]).await.unwrap_or_default();
+                    let git_dir_str = git(root, &["rev-parse", "--git-dir"])
+                        .await
+                        .unwrap_or_default();
                     let cherry_head = root.join(git_dir_str.trim()).join("CHERRY_PICK_HEAD");
                     let has_conflict = cherry_head.exists();
                     Ok(serde_json::json!({
@@ -180,14 +183,21 @@ pub async fn execute_action(root: &Path, params: &Value) -> Result<Value> {
         }
         "cherry_pick_continue" => {
             let out = git(root, &["cherry-pick", "--continue"]).await?;
-            Ok(serde_json::json!({ "success": true, "action": "cherry_pick_continue", "output": out }))
+            Ok(
+                serde_json::json!({ "success": true, "action": "cherry_pick_continue", "output": out }),
+            )
         }
         "cherry_pick_status" => {
-            let git_dir_str = git(root, &["rev-parse", "--git-dir"]).await.unwrap_or_default();
+            let git_dir_str = git(root, &["rev-parse", "--git-dir"])
+                .await
+                .unwrap_or_default();
             let cherry_head = root.join(git_dir_str.trim()).join("CHERRY_PICK_HEAD");
             let in_progress = cherry_head.exists();
             let head_sha = if in_progress {
-                tokio::fs::read_to_string(&cherry_head).await.ok().map(|s| s.trim().to_string())
+                tokio::fs::read_to_string(&cherry_head)
+                    .await
+                    .ok()
+                    .map(|s| s.trim().to_string())
             } else {
                 None
             };
@@ -403,7 +413,14 @@ pub async fn reflog(root: &Path, limit: u32) -> Result<Vec<ReflogEntry>> {
 pub async fn commit_files(root: &Path, sha: &str) -> Result<Vec<String>> {
     let out = git(
         root,
-        &["diff-tree", "--root", "--no-commit-id", "--name-only", "-r", sha],
+        &[
+            "diff-tree",
+            "--root",
+            "--no-commit-id",
+            "--name-only",
+            "-r",
+            sha,
+        ],
     )
     .await?;
     Ok(out

@@ -1,5 +1,5 @@
 use super::*;
-use wiremock::{Mock, MockServer, ResponseTemplate, matchers::path};
+use wiremock::{matchers::path, Mock, MockServer, ResponseTemplate};
 
 #[tokio::test]
 async fn device_flow_pending_slowdown_denial_and_expiry() {
@@ -17,7 +17,7 @@ async fn device_flow_pending_slowdown_denial_and_expiry() {
         server.reset().await;
         auth.pending.lock().unwrap().get_mut(id).unwrap().next_poll = Instant::now();
         Mock::given(path("/login/oauth/access_token"))
-            .respond_with(ResponseTemplate::new(200).set_body_json(json!({"error":code})))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "error": code })))
             .mount(&server)
             .await;
         let result = auth.poll(id).await;

@@ -1,4 +1,4 @@
-use crate::{Result, command::git, error};
+use crate::{command::git, error, Result};
 use serde_json::Value;
 use std::path::Path;
 
@@ -187,8 +187,15 @@ pub async fn execute(root: &Path, action: &str, params: &Value) -> Result<Value>
                 .ok_or_else(|| error("Missing git command"))?
                 .trim();
             // Disallow command chaining, redirection or dangerous operations
-            if cmd.contains(';') || cmd.contains('|') || cmd.contains('&') || cmd.contains('>') || cmd.contains('<') {
-                return Err(error("Command chaining and shell redirection are not allowed"));
+            if cmd.contains(';')
+                || cmd.contains('|')
+                || cmd.contains('&')
+                || cmd.contains('>')
+                || cmd.contains('<')
+            {
+                return Err(error(
+                    "Command chaining and shell redirection are not allowed",
+                ));
             }
             let trimmed = cmd.strip_prefix("git ").unwrap_or(cmd);
             let tokens: Vec<&str> = trimmed.split_whitespace().collect();

@@ -1,4 +1,4 @@
-use crate::{Result, error, github::Github};
+use crate::{error, github::Github, Result};
 use serde_json::json;
 use worklens_core::{BoundaryViolation, ImpactCommentResult, PrImpact};
 
@@ -30,7 +30,9 @@ pub fn format_impact_markdown(impact: &PrImpact, violations: &[BoundaryViolation
             "### 🛡️ Architecture Boundaries: **Failed** ❌ ({} violation(s))\n\n",
             violations.len()
         ));
-        md.push_str("| Source Layer | Target Layer | Source Project | Target Project | Message |\n");
+        md.push_str(
+            "| Source Layer | Target Layer | Source Project | Target Project | Message |\n",
+        );
         md.push_str("| :--- | :--- | :--- | :--- | :--- |\n");
         for v in violations {
             md.push_str(&format!(
@@ -44,7 +46,9 @@ pub fn format_impact_markdown(impact: &PrImpact, violations: &[BoundaryViolation
     // Direct impact
     md.push_str("### 📦 Directly Affected Projects\n");
     if impact.impact.direct.is_empty() {
-        md.push_str("*No specific projects directly affected (or changes outside defined projects).*\n\n");
+        md.push_str(
+            "*No specific projects directly affected (or changes outside defined projects).*\n\n",
+        );
     } else {
         for direct in &impact.impact.direct {
             md.push_str(&format!(
@@ -108,7 +112,9 @@ pub async fn post_or_update_impact_comment(
 
     if let Some(comment_id) = existing_comment_id {
         let patch_endpoint = format!("/repos/{repo_slug}/issues/comments/{comment_id}");
-        let res = github.patch(&patch_endpoint, &json!({ "body": body })).await?;
+        let res = github
+            .patch(&patch_endpoint, &json!({ "body": body }))
+            .await?;
         let html_url = res["html_url"].as_str().unwrap_or_default().to_string();
         Ok(ImpactCommentResult {
             comment_id,
@@ -116,7 +122,9 @@ pub async fn post_or_update_impact_comment(
             action: "updated".into(),
         })
     } else {
-        let res = github.post(&comments_endpoint, &json!({ "body": body })).await?;
+        let res = github
+            .post(&comments_endpoint, &json!({ "body": body }))
+            .await?;
         let comment_id = res["id"]
             .as_u64()
             .ok_or_else(|| error("GitHub comment ID missing from response"))?;

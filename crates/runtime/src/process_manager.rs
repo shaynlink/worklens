@@ -52,10 +52,7 @@ impl ProcessManager {
         Self::with_db(data_dir, None)
     }
 
-    pub fn with_db(
-        data_dir: Option<PathBuf>,
-        db: Option<Arc<lilia_db::Database>>,
-    ) -> Self {
+    pub fn with_db(data_dir: Option<PathBuf>, db: Option<Arc<lilia_db::Database>>) -> Self {
         let log_dir = data_dir.map(|d| d.join("logs"));
         Self {
             telemetry: Arc::new(Mutex::new(SystemTelemetry::new())),

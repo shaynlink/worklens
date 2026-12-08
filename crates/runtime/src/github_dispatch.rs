@@ -1,4 +1,4 @@
-use crate::{Result, github::Github};
+use crate::{github::Github, Result};
 use serde_json::json;
 use worklens_core::{WorkflowDispatchPayload, WorkflowDispatchResult};
 

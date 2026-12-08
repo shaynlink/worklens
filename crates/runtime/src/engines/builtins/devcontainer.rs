@@ -87,7 +87,9 @@ impl ToolingEngine for DevcontainerEngine {
         repo: Option<&Repository>,
     ) -> Result<Option<EngineRealtimeStatus>> {
         let diag = self.diagnose().await;
-        let root = repo.map(|r| PathBuf::from(&r.path)).unwrap_or_else(|| PathBuf::from("/"));
+        let root = repo
+            .map(|r| PathBuf::from(&r.path))
+            .unwrap_or_else(|| PathBuf::from("/"));
         let config_file = Self::find_config_file(&root);
 
         let mut config_name = "Devcontainer".to_string();
@@ -192,7 +194,9 @@ impl ToolingEngine for DevcontainerEngine {
             available: diag.available,
             is_running,
             version: diag.version,
-            endpoint_or_context: config_file.map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "none".into()),
+            endpoint_or_context: config_file
+                .map(|p| p.to_string_lossy().to_string())
+                .unwrap_or_else(|| "none".into()),
             instances,
             summary,
             updated_at: worklens_core::now(),
@@ -210,7 +214,12 @@ impl ToolingEngine for DevcontainerEngine {
 
         match action {
             "read-configuration" => {
-                let out = command::run(root, "devcontainer", &["read-configuration", "--workspace-folder", &repo.path]).await;
+                let out = command::run(
+                    root,
+                    "devcontainer",
+                    &["read-configuration", "--workspace-folder", &repo.path],
+                )
+                .await;
                 match out {
                     Ok(bytes) => {
                         let val: serde_json::Value = serde_json::from_slice(&bytes)?;
@@ -228,11 +237,21 @@ impl ToolingEngine for DevcontainerEngine {
                 }
             }
             "up" => {
-                let out = command::run(root, "devcontainer", &["up", "--workspace-folder", &repo.path]).await?;
+                let out = command::run(
+                    root,
+                    "devcontainer",
+                    &["up", "--workspace-folder", &repo.path],
+                )
+                .await?;
                 Ok(serde_json::json!({ "output": String::from_utf8_lossy(&out).trim() }))
             }
             "build" => {
-                let out = command::run(root, "devcontainer", &["build", "--workspace-folder", &repo.path]).await?;
+                let out = command::run(
+                    root,
+                    "devcontainer",
+                    &["build", "--workspace-folder", &repo.path],
+                )
+                .await?;
                 Ok(serde_json::json!({ "output": String::from_utf8_lossy(&out).trim() }))
             }
             "stop" => {
@@ -252,12 +271,18 @@ impl ToolingEngine for DevcontainerEngine {
                     let cid = String::from_utf8_lossy(&bytes).trim().to_string();
                     if !cid.is_empty() {
                         let stop_out = command::run(root, "docker", &["stop", &cid]).await?;
-                        return Ok(serde_json::json!({ "stopped": cid, "output": String::from_utf8_lossy(&stop_out).trim() }));
+                        return Ok(
+                            serde_json::json!({ "stopped": cid, "output": String::from_utf8_lossy(&stop_out).trim() }),
+                        );
                     }
                 }
-                Ok(serde_json::json!({ "message": "No running devcontainer found for this workspace" }))
+                Ok(
+                    serde_json::json!({ "message": "No running devcontainer found for this workspace" }),
+                )
             }
-            _ => Ok(serde_json::json!({ "error": format!("Unsupported devcontainer action: {action}") })),
+            _ => Ok(serde_json::json!({
+                "error": format!("Unsupported devcontainer action: {action}")
+            })),
         }
     }
 }

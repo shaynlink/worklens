@@ -1,39 +1,41 @@
-name: CI
-on:
-  push:
-    branches: [main]
-  pull_request:
+name: ci
 permissions:
   contents: read
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+
+on:
+  push:
+    branches: [main, "feat/*"]
+  pull_request:
+
 jobs:
-  validate:
+  verify:
     runs-on: macos-latest
-    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: pnpm
+      - name: Checkout Ferro framework sibling
+        run: git clone --depth 1 --branch main https://github.com/shaynlink/ferro.git ../ferro
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install chromium
-      - run: pnpm nx run-many -t check lint test --parallel=1
-      - run: pnpm nx run engine:build
-      - name: Build local macOS app
-        run: pnpm exec tauri build --bundles app
-        working-directory: apps/desktop
-      - name: Verify local ad-hoc bundle integrity
-        run: codesign --verify --deep --strict target/release/bundle/macos/Worklens.app
-      - uses: actions/upload-artifact@v4
+      - uses: actions/setup-node@v4
         with:
-          name: worklens-macos-local-alpha
-          path: |
-            target/release/bundle/macos/Worklens.app
-            target/release/worklens
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.17.1
+      - run: cargo fmt -p worklens-client-sdk -p worklens-desktop-core -p worklens-ui-kit -p worklens-macos -p aurora-term -p worklens-widgets -- --check
+      - run: cargo clippy --no-deps -p worklens-client-sdk -p worklens-desktop-core -p worklens-ui-kit -p worklens-macos -p aurora-term -p worklens-widgets --all-targets -- -D warnings
+      - run: cargo check --workspace
+      - run: cargo run -p worklens-core --bin export-contracts -- --check
+      - run: cargo test --workspace
+      - run: cargo build -p worklens -p aurora-term
+      - run: node --test tests/service.test.mjs tests/multi-app.test.mjs
+      - name: Build and verify Ferro macOS app bundles
+        run: |
+          cargo run --manifest-path ../ferro/Cargo.toml -p ferro -- doctor --project apps/worklens
+          cargo run --manifest-path ../ferro/Cargo.toml -p ferro -- package macos --project apps/worklens --arch arm64 --format zip --ad-hoc
+          cargo run --manifest-path ../ferro/Cargo.toml -p ferro -- package macos --project apps/aurora-term --arch arm64 --format zip --ad-hoc
+          cargo run --manifest-path ../ferro/Cargo.toml -p ferro -- package macos --project apps/worklens-widgets --arch arm64 --format zip --ad-hoc
+          codesign --verify --deep --strict apps/worklens/dist/macos/bundle/Worklens.app
+          codesign --verify --deep --strict apps/aurora-term/dist/macos/bundle/AuroraTerm.app
+          codesign --verify --deep --strict "apps/worklens-widgets/dist/macos/bundle/Worklens Widgets.app"

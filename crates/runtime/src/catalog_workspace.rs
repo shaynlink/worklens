@@ -1,4 +1,4 @@
-use crate::{Result, error, paths};
+use crate::{error, paths, Result};
 use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
 use serde::Deserialize;
 use std::{collections::BTreeSet, path::Path};

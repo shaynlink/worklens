@@ -1,4 +1,8 @@
-use crate::{Result, command, engines::traits::{EngineContext, ToolingEngine}};
+use crate::{
+    command,
+    engines::traits::{EngineContext, ToolingEngine},
+    Result,
+};
 use async_trait::async_trait;
 use std::path::Path;
 use worklens_core::{EngineKind, Repository, ToolStatus};
@@ -23,7 +27,11 @@ impl ToolingEngine for ScwEngine {
         vec![".scaleway/config.yaml".into(), "scw.yaml".into()]
     }
     fn supported_actions(&self) -> Vec<String> {
-        vec!["version".into(), "instance_server_list".into(), "k8s_cluster_list".into()]
+        vec![
+            "version".into(),
+            "instance_server_list".into(),
+            "k8s_cluster_list".into(),
+        ]
     }
 
     async fn detect(&self, root: &Path) -> Result<bool> {
@@ -53,16 +61,20 @@ impl ToolingEngine for ScwEngine {
         let root = Path::new(&repo.path);
         match action {
             "instance_server_list" => {
-                let out = command::run(root, "scw", &["instance", "server", "list", "-o", "json"]).await?;
+                let out = command::run(root, "scw", &["instance", "server", "list", "-o", "json"])
+                    .await?;
                 let val: serde_json::Value = serde_json::from_slice(&out)?;
                 Ok(val)
             }
             "k8s_cluster_list" => {
-                let out = command::run(root, "scw", &["k8s", "cluster", "list", "-o", "json"]).await?;
+                let out =
+                    command::run(root, "scw", &["k8s", "cluster", "list", "-o", "json"]).await?;
                 let val: serde_json::Value = serde_json::from_slice(&out)?;
                 Ok(val)
             }
-            _ => Ok(serde_json::json!({ "error": format!("Unsupported scw action: {action}") })),
+            _ => Ok(serde_json::json!({
+                "error": format!("Unsupported scw action: {action}")
+            })),
         }
     }
 }

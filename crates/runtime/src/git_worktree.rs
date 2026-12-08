@@ -1,9 +1,5 @@
-use crate::{
-    Result,
-    command::git,
-    error,
-};
-use serde_json::{Value, json};
+use crate::{command::git, error, Result};
+use serde_json::{json, Value};
 use std::path::Path;
 
 pub async fn add(

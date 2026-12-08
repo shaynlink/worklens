@@ -1,4 +1,4 @@
-use crate::{Result, command::git, error, paths};
+use crate::{command::git, error, paths, Result};
 use std::path::Path;
 use worklens_core::{ConflictFileDetails, ConflictHunk, ConflictItem};
 

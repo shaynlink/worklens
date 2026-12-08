@@ -1,5 +1,5 @@
 use super::traits::{EngineContext, ToolingEngine};
-use crate::{Result, error, permissions::PermissionManager};
+use crate::{error, permissions::PermissionManager, Result};
 use std::{
     collections::HashMap,
     path::Path,
@@ -86,7 +86,10 @@ impl EngineRegistry {
             .ok_or_else(|| error(format!("Engine '{engine_id}' not found")))?;
 
         let binaries = engine.binaries();
-        let primary_binary = binaries.first().cloned().unwrap_or_else(|| engine_id.to_string());
+        let primary_binary = binaries
+            .first()
+            .cloned()
+            .unwrap_or_else(|| engine_id.to_string());
 
         let args = vec![action.to_string()];
         let is_mutating = matches!(
@@ -139,7 +142,15 @@ impl EngineRegistry {
                 .await
                 {
                     Ok(Ok(Some(status))) => Some(status),
-                    _ => None,
+                    Ok(Ok(None)) => None,
+                    Ok(Err(e)) => Some(unavailable_status(
+                        engine.as_ref(),
+                        format!("Realtime status unavailable: {e}"),
+                    )),
+                    Err(_) => Some(unavailable_status(
+                        engine.as_ref(),
+                        "Timed out collecting realtime status".into(),
+                    )),
                 }
             });
         }
@@ -170,20 +181,36 @@ impl EngineRegistry {
         .await
         {
             Ok(Ok(Some(status))) => Ok(status),
-            Ok(Ok(None)) => Ok(worklens_core::EngineRealtimeStatus {
-                engine_id: engine.id().to_string(),
-                engine_name: engine.name().to_string(),
-                kind: engine.kind(),
-                available: false,
-                is_running: false,
-                version: "N/A".into(),
-                endpoint_or_context: "none".into(),
-                instances: Vec::new(),
-                summary: "No realtime status provider for this engine".into(),
-                updated_at: worklens_core::now(),
-            }),
+            Ok(Ok(None)) => Ok(unavailable_status(
+                engine.as_ref(),
+                "No realtime status provider for this engine".into(),
+            )),
             Ok(Err(e)) => Err(e),
-            Err(_) => Err(error(format!("Timeout collecting realtime status for {engine_id}"))),
+            Err(_) => Err(error(format!(
+                "Timeout collecting realtime status for {engine_id}"
+            ))),
         }
     }
 }
+
+fn unavailable_status(
+    engine: &dyn ToolingEngine,
+    summary: String,
+) -> worklens_core::EngineRealtimeStatus {
+    worklens_core::EngineRealtimeStatus {
+        engine_id: engine.id().to_string(),
+        engine_name: engine.name().to_string(),
+        kind: engine.kind(),
+        available: false,
+        is_running: false,
+        version: "N/A".into(),
+        endpoint_or_context: "none".into(),
+        instances: Vec::new(),
+        summary,
+        updated_at: worklens_core::now(),
+    }
+}
+
+#[cfg(test)]
+#[path = "registry.tests.rs"]
+mod tests;

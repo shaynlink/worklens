@@ -1,4 +1,4 @@
-use crate::{Result, paths};
+use crate::{paths, Result};
 use serde_json::Value;
 use std::{collections::BTreeSet, path::Path};
 use worklens_core::{Availability, Edge, Evidence, Graph, Project, Provenance, RelationKind};

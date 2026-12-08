@@ -1,4 +1,8 @@
-use crate::{Result, command, engines::traits::{EngineContext, ToolingEngine}};
+use crate::{
+    command,
+    engines::traits::{EngineContext, ToolingEngine},
+    Result,
+};
 use async_trait::async_trait;
 use std::path::Path;
 use worklens_core::{EngineKind, Repository, ToolStatus};
@@ -55,10 +59,13 @@ impl ToolingEngine for YarnEngine {
             "info" => {
                 let pkg = params["package"].as_str().unwrap_or("");
                 let out = command::run(root, "yarn", &["info", pkg, "--json"]).await?;
-                let val: serde_json::Value = serde_json::from_slice(&out).unwrap_or(serde_json::json!({ "raw": String::from_utf8_lossy(&out) }));
+                let val: serde_json::Value = serde_json::from_slice(&out)
+                    .unwrap_or(serde_json::json!({ "raw": String::from_utf8_lossy(&out) }));
                 Ok(val)
             }
-            _ => Ok(serde_json::json!({ "error": format!("Unsupported yarn action: {action}") })),
+            _ => Ok(serde_json::json!({
+                "error": format!("Unsupported yarn action: {action}")
+            })),
         }
     }
 }

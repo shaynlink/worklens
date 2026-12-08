@@ -1,0 +1,22 @@
+[package]
+name = "worklens-widgets"
+description = "Native macOS Menu Bar StatusItem and Floating HUD Widgets connected to Worklens runtime."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "worklens-widgets"
+path = "src/main.rs"
+
+[dependencies]
+ferro-sdk.workspace = true
+ferro-macos-runtime.workspace = true
+worklens-client-sdk = { path = "../../crates/client-sdk" }
+worklens-core = { path = "../../crates/core" }
+worklens-desktop-core = { path = "../../crates/desktop-core" }
+worklens-ui-kit = { path = "../../crates/ui-kit" }
+objc2.workspace = true
+objc2-app-kit.workspace = true
+objc2-foundation.workspace = true
+serde_json.workspace = true

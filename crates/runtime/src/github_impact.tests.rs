@@ -1,11 +1,11 @@
 use super::*;
 use std::sync::{
-    Arc,
     atomic::{AtomicUsize, Ordering},
+    Arc,
 };
 use wiremock::{
-    Mock, MockServer, ResponseTemplate,
     matchers::{path, query_param},
+    Mock, MockServer, ResponseTemplate,
 };
 use worklens_core::Availability;
 
@@ -34,11 +34,9 @@ async fn setup(count: usize, final_response: Option<ResponseTemplate>) -> (MockS
     (server, client)
 }
 fn rows(start: usize, count: usize) -> Value {
-    json!(
-        (start..start + count)
-            .map(|i| json!({"filename":format!("libs/core/{i}.rs"),"status":"modified"}))
-            .collect::<Vec<_>>()
-    )
+    json!((start..start + count)
+        .map(|i| json!({"filename":format!("libs/core/{i}.rs"),"status":"modified"}))
+        .collect::<Vec<_>>())
 }
 async fn page(server: &MockServer, n: usize, response: ResponseTemplate) {
     Mock::given(path("/repos/owner/repo/pulls/1/files"))

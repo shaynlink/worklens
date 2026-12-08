@@ -1,4 +1,4 @@
-use crate::{Result, error};
+use crate::{error, Result};
 use std::{
     collections::VecDeque,
     time::{Duration, Instant},
@@ -146,18 +146,16 @@ mod tests {
         snapshot.created = Instant::now() - LIFETIME;
         let mut store = ContextSnapshots::default();
         store.insert(snapshot);
-        assert!(
-            store
-                .page(
-                    &repo,
-                    &WorkContextPageRequest {
-                        snapshot_id: id,
-                        offset: 0,
-                        limit: None,
-                        max_bytes: None
-                    }
-                )
-                .is_err()
-        );
+        assert!(store
+            .page(
+                &repo,
+                &WorkContextPageRequest {
+                    snapshot_id: id,
+                    offset: 0,
+                    limit: None,
+                    max_bytes: None
+                }
+            )
+            .is_err());
     }
 }

@@ -54,9 +54,15 @@ async fn expectations_are_revision_protected_and_survive_legacy_upgrade() {
     )
     .await;
     drop(service);
-    let connection = rusqlite::Connection::open(&path).unwrap();
-    connection.execute_batch("UPDATE _lilia_json SET value=json_remove(value,'$.expectations') WHERE space='work_items';").unwrap();
-    drop(connection);
+    {
+        let store = Store::open(&path).unwrap();
+        for (id, mut value) in store.scan_json("work_items", 100).unwrap() {
+            if let Some(obj) = value.as_object_mut() {
+                obj.remove("expectations");
+            }
+            store.put_json("work_items", &id, value).unwrap();
+        }
+    }
     let service = Service::new(&path).unwrap();
     let old = call(
         &service,

@@ -1,13 +1,18 @@
 use crate::{
-    Result, error,
     command::git,
-    service::{Service, text},
+    error,
+    service::{text, Service},
+    Result,
 };
 use serde_json::Value;
 use std::path::Path;
 use worklens_core::{MultiRepoStatus, MultiRepoWorkspace, RepoGitStatus, WorkspaceRepoEntry};
 
-pub async fn dispatch(service: &Service, operation: &worklens_core::Operation, p: &Value) -> Result<Value> {
+pub async fn dispatch(
+    service: &Service,
+    operation: &worklens_core::Operation,
+    p: &Value,
+) -> Result<Value> {
     match operation {
         worklens_core::Operation::MultiRepoList => {
             let list = service.db()?.list_multi_workspaces()?;
@@ -122,15 +127,23 @@ pub async fn check_repo_status(entry: &WorkspaceRepoEntry) -> RepoGitStatus {
     };
 
     // Tracking branch
-    let tracking_branch = git(path, &["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"])
-        .await
-        .ok()
-        .map(|tb| tb.trim().to_string())
-        .filter(|s| !s.is_empty());
+    let tracking_branch = git(
+        path,
+        &["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"],
+    )
+    .await
+    .ok()
+    .map(|tb| tb.trim().to_string())
+    .filter(|s| !s.is_empty());
 
     // Ahead / behind count
     let (ahead, behind) = if tracking_branch.is_some() {
-        match git(path, &["rev-list", "--left-right", "--count", "HEAD...@{u}"]).await {
+        match git(
+            path,
+            &["rev-list", "--left-right", "--count", "HEAD...@{u}"],
+        )
+        .await
+        {
             Ok(output) => {
                 let parts: Vec<&str> = output.trim().split_whitespace().collect();
                 if parts.len() >= 2 {
@@ -163,7 +176,10 @@ pub async fn check_repo_status(entry: &WorkspaceRepoEntry) -> RepoGitStatus {
 
             if index_status == '?' && worktree_status == '?' {
                 untracked_count += 1;
-            } else if index_status == 'U' || worktree_status == 'U' || (index_status == 'A' && worktree_status == 'A') {
+            } else if index_status == 'U'
+                || worktree_status == 'U'
+                || (index_status == 'A' && worktree_status == 'A')
+            {
                 conflicted_count += 1;
             } else {
                 if index_status != ' ' {
@@ -176,7 +192,8 @@ pub async fn check_repo_status(entry: &WorkspaceRepoEntry) -> RepoGitStatus {
         }
     }
 
-    let is_dirty = staged_count > 0 || unstaged_count > 0 || untracked_count > 0 || conflicted_count > 0;
+    let is_dirty =
+        staged_count > 0 || unstaged_count > 0 || untracked_count > 0 || conflicted_count > 0;
 
     // Last commit details
     let (last_commit_sha, last_commit_message, last_commit_author, last_commit_timestamp) =
@@ -223,9 +240,9 @@ pub async fn workspace_status(workspace: &MultiRepoWorkspace) -> MultiRepoStatus
     let mut handles = Vec::new();
     for repo in &workspace.repos {
         let repo_clone = repo.clone();
-        handles.push(tokio::spawn(async move {
-            check_repo_status(&repo_clone).await
-        }));
+        handles.push(tokio::spawn(
+            async move { check_repo_status(&repo_clone).await },
+        ));
     }
 
     let mut repo_statuses = Vec::new();

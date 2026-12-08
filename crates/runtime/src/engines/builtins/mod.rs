@@ -13,8 +13,8 @@ pub mod pnpm;
 pub mod scw;
 pub mod yarn;
 
-use std::sync::Arc;
 use crate::engines::registry::EngineRegistry;
+use std::sync::Arc;
 
 pub fn register_all(registry: &EngineRegistry) {
     registry.register(Arc::new(pnpm::PnpmEngine));

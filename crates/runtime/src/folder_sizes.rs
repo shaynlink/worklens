@@ -1,4 +1,4 @@
-use crate::{Result, error, paths};
+use crate::{error, paths, Result};
 use serde_json::Value;
 use std::{
     future::Future,
@@ -81,7 +81,11 @@ pub async fn scan(root: &Path, params: &Value) -> Result<Value> {
     let tree = prune_to_depth(root_node, 0, max_depth);
 
     let report = FolderSizeReport {
-        root_path: if subpath.is_empty() { ".".into() } else { subpath.into() },
+        root_path: if subpath.is_empty() {
+            ".".into()
+        } else {
+            subpath.into()
+        },
         total_bytes,
         total_files,
         total_dirs,
@@ -102,7 +106,10 @@ fn scan_dir(
     current_depth: usize,
 ) -> Pin<Box<dyn Future<Output = Result<ScanNode>> + Send>> {
     Box::pin(async move {
-        let permit = sem.acquire().await.map_err(|_| error("Scan semaphore closed"))?;
+        let permit = sem
+            .acquire()
+            .await
+            .map_err(|_| error("Scan semaphore closed"))?;
         let read_result = tokio::fs::read_dir(&dir).await;
         drop(permit);
 
@@ -197,7 +204,15 @@ fn scan_dir(
             }
         } else {
             for (path, _, _) in subdirs {
-                if let Ok(node) = scan_dir(path, root.clone(), sem.clone(), include_hidden, current_depth + 1).await {
+                if let Ok(node) = scan_dir(
+                    path,
+                    root.clone(),
+                    sem.clone(),
+                    include_hidden,
+                    current_depth + 1,
+                )
+                .await
+                {
                     total_bytes += node.size_bytes;
                     file_count += node.file_count;
                     dir_count += node.dir_count;

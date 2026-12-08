@@ -1,16 +1,11 @@
 use bitflags::bitflags;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Color {
+    #[default]
     Default,
     Indexed(u8),
     Rgb(u8, u8, u8),
-}
-
-impl Default for Color {
-    fn default() -> Self {
-        Self::Default
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -201,5 +196,19 @@ impl TerminalGrid {
 
     pub fn scrollback_len(&self) -> usize {
         self.scrollback.len()
+    }
+
+    pub fn scrollback_cell(&self, row: usize, col: usize) -> Option<&Cell> {
+        self.scrollback.get(row).and_then(|r| r.get(col))
+    }
+
+    pub fn visible_text_lines(&self) -> Vec<String> {
+        self.grid
+            .iter()
+            .map(|row| {
+                let s: String = row.iter().map(|cell| cell.c).collect();
+                s.trim_end().to_owned()
+            })
+            .collect()
     }
 }

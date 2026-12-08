@@ -6,11 +6,10 @@
     "strict": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
-    "jsx": "react-jsx",
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "baseUrl": ".",
-    "paths": { "@worklens/contracts": ["packages/contracts/src/index.ts"], "@/*": ["apps/desktop/src/*"] }
+    "paths": { "@worklens/contracts": ["packages/contracts/src/index.ts"] }
   }
 }

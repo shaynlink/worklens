@@ -147,7 +147,10 @@ pub fn parse_tf_file(rel_path: &str, content: &str) -> ParsedHcl {
                 let provider = infer_provider(r_type);
                 let category = infer_category(r_type);
                 let env = infer_environment(rel_path, &tags);
-                let region = attrs.get("region").cloned().or_else(|| attrs.get("zone").cloned());
+                let region = attrs
+                    .get("region")
+                    .cloned()
+                    .or_else(|| attrs.get("zone").cloned());
 
                 resources.push(CloudResource {
                     id: format!("{r_type}.{r_name}"),
@@ -250,7 +253,10 @@ pub fn parse_tf_file(rel_path: &str, content: &str) -> ParsedHcl {
                 let (attrs, _, _, next_i) = parse_block_body(&lines, i);
                 i = next_i;
 
-                let bucket_or_path = attrs.get("bucket").cloned().or_else(|| attrs.get("path").cloned());
+                let bucket_or_path = attrs
+                    .get("bucket")
+                    .cloned()
+                    .or_else(|| attrs.get("path").cloned());
                 let region = attrs.get("region").cloned();
 
                 backends.push(CloudBackend {
@@ -332,16 +338,24 @@ fn parse_block_body(
 }
 
 fn extract_references(line: &str, deps: &mut Vec<String>) {
-    for token in line.split(|c: char| c.is_whitespace() || c == '[' || c == ']' || c == ',' || c == '"' || c == '(' || c == ')') {
+    for token in line.split(|c: char| {
+        c.is_whitespace() || c == '[' || c == ']' || c == ',' || c == '"' || c == '(' || c == ')'
+    }) {
         let clean = token.trim();
         if clean.contains('.') {
             let parts: Vec<&str> = clean.split('.').collect();
             if parts.len() >= 2 {
                 let first = parts[0];
                 let second = parts[1];
-                if !matches!(first, "var" | "local" | "each" | "count" | "path" | "self" | "data")
-                    && !second.is_empty()
-                    && (first.contains('_') || first == "module" || first.starts_with("scw") || first.starts_with("aws") || first.starts_with("google"))
+                if !matches!(
+                    first,
+                    "var" | "local" | "each" | "count" | "path" | "self" | "data"
+                ) && !second.is_empty()
+                    && (first.contains('_')
+                        || first == "module"
+                        || first.starts_with("scw")
+                        || first.starts_with("aws")
+                        || first.starts_with("google"))
                 {
                     let dep_id = format!("{first}.{second}");
                     if !deps.contains(&dep_id) {

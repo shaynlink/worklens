@@ -1,8 +1,5 @@
-use crate::{
-    Result,
-    command::git,
-};
-use serde_json::{Value, json};
+use crate::{command::git, Result};
+use serde_json::{json, Value};
 use std::path::Path;
 use worklens_core::StashEntry;
 
@@ -73,12 +70,28 @@ pub async fn create(
 }
 
 pub async fn show(root: &Path, selector: &str) -> Result<Value> {
-    let diff = match git(root, &["stash", "show", "-p", "--include-untracked", selector]).await {
+    let diff = match git(
+        root,
+        &["stash", "show", "-p", "--include-untracked", selector],
+    )
+    .await
+    {
         Ok(d) => d,
         Err(_) => git(root, &["stash", "show", "-p", selector]).await?,
     };
 
-    let files_raw = match git(root, &["stash", "show", "--name-only", "--include-untracked", selector]).await {
+    let files_raw = match git(
+        root,
+        &[
+            "stash",
+            "show",
+            "--name-only",
+            "--include-untracked",
+            selector,
+        ],
+    )
+    .await
+    {
         Ok(f) => f,
         Err(_) => git(root, &["stash", "show", "--name-only", selector]).await?,
     };

@@ -1,4 +1,4 @@
-use crate::{Result, command::git, error};
+use crate::{command::git, error, Result};
 use std::path::Path;
 use worklens_core::*;
 

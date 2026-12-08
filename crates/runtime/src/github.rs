@@ -1,5 +1,5 @@
-use crate::{Result, error};
-use serde_json::{Value, json};
+use crate::{error, Result};
+use serde_json::{json, Value};
 use std::{
     collections::HashMap,
     sync::Mutex,
@@ -16,6 +16,9 @@ struct Cached {
 #[path = "work_context_evidence.tests.rs"]
 mod evidence_tests;
 #[cfg(test)]
+#[path = "github_ext.tests.rs"]
+mod ext_tests;
+#[cfg(test)]
 #[path = "github_impact.tests.rs"]
 mod impact_tests;
 #[cfg(test)]
@@ -24,9 +27,6 @@ mod tests;
 #[cfg(test)]
 #[path = "github_validations.tests.rs"]
 mod validation_tests;
-#[cfg(test)]
-#[path = "github_ext.tests.rs"]
-mod ext_tests;
 pub struct Github {
     api_base: String,
     #[cfg(test)]
@@ -210,7 +210,12 @@ impl Github {
         self.send_json(reqwest::Method::PATCH, endpoint, body).await
     }
 
-    async fn send_json(&self, method: reqwest::Method, endpoint: &str, body: &Value) -> Result<Value> {
+    async fn send_json(
+        &self,
+        method: reqwest::Method,
+        endpoint: &str,
+        body: &Value,
+    ) -> Result<Value> {
         let token = self.credential()?;
         let response = self
             .client

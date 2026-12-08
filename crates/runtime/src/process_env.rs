@@ -57,7 +57,10 @@ impl EnvironmentManager {
         );
 
         if let Some(ref db) = db {
-            if let Ok(items) = db.system().json_scan("env_profiles", &lilia_db::Scan::all().limit(100)) {
+            if let Ok(items) = db
+                .system()
+                .json_scan("env_profiles", &lilia_db::Scan::all().limit(100))
+            {
                 if !items.is_empty() {
                     for entry in items {
                         if let Ok(p) = serde_json::from_value::<EnvironmentProfile>(entry.value()) {
@@ -66,12 +69,15 @@ impl EnvironmentManager {
                     }
                 } else {
                     for p in default_profiles.values() {
-                        let _ = crate::storage::db_batch(db, &[lilia_core::BatchOperation::JsonPut {
-                            space: "env_profiles".into(),
-                            id: p.id.clone(),
-                            value: serde_json::to_value(p).unwrap_or_default(),
-                            if_version: None,
-                        }]);
+                        let _ = crate::storage::db_batch(
+                            db,
+                            &[lilia_core::BatchOperation::JsonPut {
+                                space: "env_profiles".into(),
+                                id: p.id.clone(),
+                                value: serde_json::to_value(p).unwrap_or_default(),
+                                if_version: None,
+                            }],
+                        );
                     }
                 }
             }
@@ -91,12 +97,15 @@ impl EnvironmentManager {
         let mut lock = self.profiles.lock().unwrap();
         lock.insert(profile.id.clone(), profile.clone());
         if let Some(ref db) = self.db {
-            let _ = crate::storage::db_batch(db, &[lilia_core::BatchOperation::JsonPut {
-                space: "env_profiles".into(),
-                id: profile.id.clone(),
-                value: serde_json::to_value(&profile).unwrap_or_default(),
-                if_version: None,
-            }]);
+            let _ = crate::storage::db_batch(
+                db,
+                &[lilia_core::BatchOperation::JsonPut {
+                    space: "env_profiles".into(),
+                    id: profile.id.clone(),
+                    value: serde_json::to_value(&profile).unwrap_or_default(),
+                    if_version: None,
+                }],
+            );
         }
     }
 
@@ -104,11 +113,14 @@ impl EnvironmentManager {
         let mut lock = self.profiles.lock().unwrap();
         lock.remove(id);
         if let Some(ref db) = self.db {
-            let _ = crate::storage::db_batch(db, &[lilia_core::BatchOperation::JsonDelete {
-                space: "env_profiles".into(),
-                id: id.to_string(),
-                if_version: None,
-            }]);
+            let _ = crate::storage::db_batch(
+                db,
+                &[lilia_core::BatchOperation::JsonDelete {
+                    space: "env_profiles".into(),
+                    id: id.to_string(),
+                    if_version: None,
+                }],
+            );
         }
     }
 

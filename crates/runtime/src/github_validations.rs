@@ -1,8 +1,8 @@
-use crate::{Result, error, github::Github};
+use crate::{error, github::Github, Result};
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::time::Duration;
-use tokio::time::{Instant, timeout_at};
+use tokio::time::{timeout_at, Instant};
 use worklens_core::*;
 
 fn observation(v: &Value, kind: &ValidationKind, sha: &str) -> Result<ValidationObservation> {

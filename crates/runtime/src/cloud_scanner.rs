@@ -1,9 +1,9 @@
-use crate::{Result, cloud_cicd, cloud_hcl, error};
+use crate::{cloud_cicd, cloud_hcl, error, Result};
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},
 };
-use worklens_core::{CloudProvider, CloudResource, CloudScanResult, CloudStats, now};
+use worklens_core::{now, CloudProvider, CloudResource, CloudScanResult, CloudStats};
 
 const IGNORED_DIRS: &[&str] = &[
     ".git",
@@ -178,9 +178,11 @@ fn collect_candidate_files<'a>(
 
             if entry.file_type().await.map(|t| t.is_dir()).unwrap_or(false) {
                 if !IGNORED_DIRS.contains(&name_str.as_ref()) && !name_str.starts_with('.') {
-                    collect_candidate_files(&path, root, depth + 1, iac_files, workflow_files).await?;
+                    collect_candidate_files(&path, root, depth + 1, iac_files, workflow_files)
+                        .await?;
                 } else if name_str == ".github" {
-                    collect_candidate_files(&path, root, depth + 1, iac_files, workflow_files).await?;
+                    collect_candidate_files(&path, root, depth + 1, iac_files, workflow_files)
+                        .await?;
                 }
             } else {
                 let rel = path
@@ -234,7 +236,10 @@ fn parse_tfstate(rel_path: &str, content: &str, resources: &mut Vec<CloudResourc
                 }
 
                 let env = cloud_hcl::infer_environment(rel_path, &tags);
-                let region = attrs.get("region").cloned().or_else(|| attrs.get("zone").cloned());
+                let region = attrs
+                    .get("region")
+                    .cloned()
+                    .or_else(|| attrs.get("zone").cloned());
 
                 resources.push(CloudResource {
                     id: format!("{r_type}.{r_name}"),

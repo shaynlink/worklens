@@ -144,8 +144,8 @@ mod tests {
 
     #[test]
     fn test_pattern_matching() {
-        assert!(matches_pattern("apps/**", "apps/desktop"));
-        assert!(matches_pattern("apps/**", "apps/desktop/src"));
+        assert!(matches_pattern("apps/**", "apps/worklens"));
+        assert!(matches_pattern("apps/**", "apps/worklens/macos"));
         assert!(matches_pattern("crates/core/**", "crates/core"));
         assert!(!matches_pattern("crates/core/**", "crates/runtime"));
         assert!(matches_pattern("packages/*", "packages/contracts"));

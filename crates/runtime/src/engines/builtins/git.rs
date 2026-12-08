@@ -1,4 +1,8 @@
-use crate::{Result, command, engines::traits::{EngineContext, ToolingEngine}};
+use crate::{
+    command,
+    engines::traits::{EngineContext, ToolingEngine},
+    Result,
+};
 use async_trait::async_trait;
 use std::path::Path;
 use worklens_core::{EngineKind, Repository, ToolStatus};
@@ -54,13 +58,17 @@ impl ToolingEngine for GitEngine {
         match action {
             "status" => {
                 let out = command::run(root, "git", &["status", "--porcelain=v1"]).await?;
-                Ok(serde_json::json!({ "status": String::from_utf8_lossy(&out) }))
+                Ok(serde_json::json!({
+                    "status": String::from_utf8_lossy(&out)
+                }))
             }
             "log" => {
                 let out = command::run(root, "git", &["log", "-n", "10", "--oneline"]).await?;
                 Ok(serde_json::json!({ "log": String::from_utf8_lossy(&out) }))
             }
-            _ => Ok(serde_json::json!({ "error": format!("Unsupported git action: {action}") })),
+            _ => Ok(serde_json::json!({
+                "error": format!("Unsupported git action: {action}")
+            })),
         }
     }
 }

@@ -1,8 +1,8 @@
 use crate::Result;
 use std::path::Path;
 use worklens_core::{
-    BoundaryConfig, BoundaryViolation, CheckAnnotation, Graph, PrChangedFile, ViolationSeverity,
-    evaluate_boundaries,
+    evaluate_boundaries, BoundaryConfig, BoundaryViolation, CheckAnnotation, Graph, PrChangedFile,
+    ViolationSeverity,
 };
 
 pub fn load_boundary_config(repo_path: &str) -> Option<BoundaryConfig> {

@@ -1,7 +1,7 @@
 use super::*;
 use wiremock::{
-    Mock, MockServer, ResponseTemplate,
     matchers::{header, method, path, query_param},
+    Mock, MockServer, ResponseTemplate,
 };
 
 fn client(server: &MockServer) -> Github {
@@ -64,22 +64,18 @@ async fn etag_revalidation_and_rate_limit() {
         .expect(1)
         .mount(&server)
         .await;
-    assert!(
-        github
-            .get("/limited")
-            .await
-            .unwrap_err()
-            .to_string()
-            .contains("rate limit")
-    );
-    assert!(
-        github
-            .get("/limited")
-            .await
-            .unwrap_err()
-            .to_string()
-            .contains("deferred")
-    );
+    assert!(github
+        .get("/limited")
+        .await
+        .unwrap_err()
+        .to_string()
+        .contains("rate limit"));
+    assert!(github
+        .get("/limited")
+        .await
+        .unwrap_err()
+        .to_string()
+        .contains("deferred"));
 }
 
 #[tokio::test]
@@ -102,12 +98,10 @@ async fn expired_denied_and_unavailable_logs_do_not_expose_credentials() {
         .respond_with(ResponseTemplate::new(404))
         .mount(&server)
         .await;
-    assert!(
-        github
-            .query("owner/repo", &Operation::Logs, &json!({"number":1}))
-            .await
-            .is_err()
-    );
+    assert!(github
+        .query("owner/repo", &Operation::Logs, &json!({"number":1}))
+        .await
+        .is_err());
 }
 
 #[tokio::test]

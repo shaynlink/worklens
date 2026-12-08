@@ -14,7 +14,10 @@ pub struct AppleContainerEngine;
 impl AppleContainerEngine {
     async fn find_binary(&self) -> Option<&'static str> {
         for bin in ["colima", "tart", "containerd"] {
-            if command::run(&PathBuf::from("/"), bin, &["--version"]).await.is_ok() {
+            if command::run(&PathBuf::from("/"), bin, &["--version"])
+                .await
+                .is_ok()
+            {
                 return Some(bin);
             }
         }
@@ -41,11 +44,7 @@ impl ToolingEngine for AppleContainerEngine {
     }
 
     fn manifest_patterns(&self) -> Vec<String> {
-        vec![
-            ".colima".into(),
-            "tart.yml".into(),
-            "Virtualfile".into(),
-        ]
+        vec![".colima".into(), "tart.yml".into(), "Virtualfile".into()]
     }
 
     fn supported_actions(&self) -> Vec<String> {
@@ -95,7 +94,9 @@ impl ToolingEngine for AppleContainerEngine {
         &self,
         repo: Option<&Repository>,
     ) -> Result<Option<EngineRealtimeStatus>> {
-        let root = repo.map(|r| PathBuf::from(&r.path)).unwrap_or_else(|| PathBuf::from("/"));
+        let root = repo
+            .map(|r| PathBuf::from(&r.path))
+            .unwrap_or_else(|| PathBuf::from("/"));
         let bin = match self.find_binary().await {
             Some(b) => b,
             None => {
@@ -161,7 +162,11 @@ impl ToolingEngine for AppleContainerEngine {
                 instances.push(EngineRealtimeInstance {
                     id: "colima-default".into(),
                     name: "Colima default instance".into(),
-                    status: if running { "Running".into() } else { "Stopped".into() },
+                    status: if running {
+                        "Running".into()
+                    } else {
+                        "Stopped".into()
+                    },
                     image: "Apple Virtualization.framework".into(),
                     created_at: "".into(),
                     ports: Vec::new(),
@@ -183,7 +188,11 @@ impl ToolingEngine for AppleContainerEngine {
                         instances.push(EngineRealtimeInstance {
                             id: format!("tart-{name}"),
                             name,
-                            status: if running { "Running".into() } else { "Stopped".into() },
+                            status: if running {
+                                "Running".into()
+                            } else {
+                                "Stopped".into()
+                            },
                             image: "Tart macOS VM".into(),
                             created_at: "".into(),
                             ports: Vec::new(),
@@ -196,7 +205,15 @@ impl ToolingEngine for AppleContainerEngine {
             }
         }
 
-        let summary = format!("{}/{} Apple virtualization VMs active ({})", instances.iter().filter(|i| i.status.eq_ignore_ascii_case("running")).count(), instances.len(), bin);
+        let summary = format!(
+            "{}/{} Apple virtualization VMs active ({})",
+            instances
+                .iter()
+                .filter(|i| i.status.eq_ignore_ascii_case("running"))
+                .count(),
+            instances.len(),
+            bin
+        );
 
         Ok(Some(EngineRealtimeStatus {
             engine_id: self.id().to_string(),
@@ -242,7 +259,9 @@ impl ToolingEngine for AppleContainerEngine {
                 } else {
                     command::run(root, "tart", &["run", name]).await?
                 };
-                Ok(serde_json::json!({ "started": name, "output": String::from_utf8_lossy(&out).trim() }))
+                Ok(
+                    serde_json::json!({ "started": name, "output": String::from_utf8_lossy(&out).trim() }),
+                )
             }
             "stop" => {
                 let out = if bin == "colima" {
@@ -250,7 +269,9 @@ impl ToolingEngine for AppleContainerEngine {
                 } else {
                     command::run(root, "tart", &["stop", name]).await?
                 };
-                Ok(serde_json::json!({ "stopped": name, "output": String::from_utf8_lossy(&out).trim() }))
+                Ok(
+                    serde_json::json!({ "stopped": name, "output": String::from_utf8_lossy(&out).trim() }),
+                )
             }
             "restart" => {
                 let out = if bin == "colima" {
@@ -259,9 +280,13 @@ impl ToolingEngine for AppleContainerEngine {
                     command::run(root, "tart", &["stop", name]).await?;
                     command::run(root, "tart", &["run", name]).await?
                 };
-                Ok(serde_json::json!({ "restarted": name, "output": String::from_utf8_lossy(&out).trim() }))
+                Ok(
+                    serde_json::json!({ "restarted": name, "output": String::from_utf8_lossy(&out).trim() }),
+                )
             }
-            _ => Ok(serde_json::json!({ "error": format!("Unsupported Apple container action: {action}") })),
+            _ => Ok(serde_json::json!({
+                "error": format!("Unsupported Apple container action: {action}")
+            })),
         }
     }
 }

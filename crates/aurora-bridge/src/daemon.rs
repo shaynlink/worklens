@@ -145,4 +145,35 @@ impl BridgeDaemon {
     pub fn session_count(&self) -> usize {
         self.sessions.lock().unwrap().len()
     }
+
+    pub fn session_raw_fd(&self, session_id: &str) -> Option<std::os::fd::RawFd> {
+        self.sessions
+            .lock()
+            .unwrap()
+            .get(session_id)
+            .map(|s| s.pty.master_raw_fd())
+    }
+
+    pub fn session_alive(&self, session_id: &str) -> bool {
+        self.sessions
+            .lock()
+            .unwrap()
+            .get(session_id)
+            .is_some_and(|s| s.pty.is_alive())
+    }
+
+    pub fn visit_session<R>(
+        &self,
+        session_id: &str,
+        f: impl FnOnce(&Session) -> R,
+    ) -> Option<R> {
+        let lock = self.sessions.lock().unwrap();
+        lock.get(session_id).map(f)
+    }
+
+    pub fn clear_session_screen(&self, session_id: &str) {
+        if let Some(session) = self.sessions.lock().unwrap().get_mut(session_id) {
+            session.grid.clear_screen();
+        }
+    }
 }

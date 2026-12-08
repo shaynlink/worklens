@@ -75,7 +75,10 @@ async fn resolve_pnpm(root: &Path) -> Result<Selected> {
             continue;
         };
         let version = version.trim().to_string();
-        let selected = Selected { executable: candidate.to_string_lossy().into_owned(), version };
+        let selected = Selected {
+            executable: candidate.to_string_lossy().into_owned(),
+            version,
+        };
         let Some(bound) = required else {
             return Ok(selected);
         };
@@ -107,7 +110,11 @@ fn read_pnpm_requirement(root: &Path) -> Option<Version> {
     let field = json
         .get("packageManager")
         .and_then(Value::as_str)
-        .or_else(|| json.get("engines").and_then(|e| e.get("pnpm")).and_then(Value::as_str))?;
+        .or_else(|| {
+            json.get("engines")
+                .and_then(|e| e.get("pnpm"))
+                .and_then(Value::as_str)
+        })?;
     parse_first_version(field)
 }
 
@@ -195,9 +202,21 @@ mod tests {
 
     #[test]
     fn satisfies_bound() {
-        assert!(satisfies_simple("11.18.0", Version::from_str("11.1.2").unwrap()));
-        assert!(satisfies_simple("11.5.2", Version::from_str("11.1.2").unwrap()));
-        assert!(!satisfies_simple("10.17.1", Version::from_str("11.1.2").unwrap()));
-        assert!(!satisfies_simple("garbage", Version::from_str("11.1.2").unwrap()));
+        assert!(satisfies_simple(
+            "11.18.0",
+            Version::from_str("11.1.2").unwrap()
+        ));
+        assert!(satisfies_simple(
+            "11.5.2",
+            Version::from_str("11.1.2").unwrap()
+        ));
+        assert!(!satisfies_simple(
+            "10.17.1",
+            Version::from_str("11.1.2").unwrap()
+        ));
+        assert!(!satisfies_simple(
+            "garbage",
+            Version::from_str("11.1.2").unwrap()
+        ));
     }
 }

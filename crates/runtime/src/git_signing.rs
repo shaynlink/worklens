@@ -1,9 +1,8 @@
 use crate::{
-    Result,
     command::{git, run},
-    error,
+    error, Result,
 };
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use worklens_core::{SigningStatus, SshKeyInfo};
 
@@ -41,8 +40,8 @@ pub async fn signing_status(root: &Path) -> Result<SigningStatus> {
         .filter(|s| !s.is_empty());
 
     let gpg_available = run(root, "gpg", &["--version"]).await.is_ok();
-    let ssh_available = run(root, "ssh-keygen", &["-?"]).await.is_ok()
-        || run(root, "ssh", &["-V"]).await.is_ok();
+    let ssh_available =
+        run(root, "ssh-keygen", &["-?"]).await.is_ok() || run(root, "ssh", &["-V"]).await.is_ok();
 
     Ok(SigningStatus {
         gpg_sign,
@@ -111,7 +110,11 @@ pub async fn ssh_keys_list(root: &Path) -> Result<Vec<SshKeyInfo>> {
     while let Ok(Some(entry)) = read_dir.next_entry().await {
         let path = entry.path();
         if path.extension().and_then(|e| e.to_str()) == Some("pub") {
-            let file_stem = path.file_stem().unwrap_or_default().to_string_lossy().to_string();
+            let file_stem = path
+                .file_stem()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .to_string();
             let pub_content = tokio::fs::read_to_string(&path)
                 .await
                 .unwrap_or_default()

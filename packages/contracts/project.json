@@ -1,0 +1,20 @@
+{
+  "name": "contracts",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/contracts/src",
+  "projectType": "library",
+  "tags": ["contracts", "shared"],
+  "targets": {
+    "check": {
+      "inputs": ["{projectRoot}/**/*", "{workspaceRoot}/crates/core/src/**/*", "{workspaceRoot}/tsconfig.base.json"],
+      "command": "cargo run -p worklens-core --bin export-contracts -- --check && pnpm exec tsc --noEmit -p packages/contracts/tsconfig.json"
+    },
+    "generate": {
+      "command": "cargo run -p worklens-core --bin export-contracts",
+      "cache": false
+    },
+    "lint": {
+      "command": "pnpm exec biome check packages/contracts"
+    }
+  }
+}

@@ -47,10 +47,10 @@ async fn test_multi_transport_http_api_and_headers() {
         .unwrap();
     assert_eq!(unauth_resp.status(), 401);
 
-    // 5. Test POST /api/v1/request for Operation::Doctor
+    // 5. Test POST /api/v1/request for Operation::Recent (headless-safe, no OS Keychain prompt)
     let doc_req = Request {
         version: PROTOCOL_VERSION,
-        operation: Operation::Doctor,
+        operation: Operation::Recent,
         repository: None,
         params: serde_json::json!({}),
     };
@@ -65,7 +65,7 @@ async fn test_multi_transport_http_api_and_headers() {
     let resp_json: serde_json::Value = req_resp.json().await.unwrap();
     assert_eq!(resp_json["version"], 1);
     assert!(resp_json["error"].is_null());
-    assert!(resp_json["data"]["tools"].is_array());
+    assert!(resp_json["data"].is_array());
 
     // 6. Test dynamic disabling of transport
     service.transports.disable_transport("api").await.unwrap();

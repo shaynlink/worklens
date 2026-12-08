@@ -1,9 +1,5 @@
-use crate::{
-    Result,
-    command::git,
-    error,
-};
-use serde_json::{Value, json};
+use crate::{command::git, error, Result};
+use serde_json::{json, Value};
 use std::path::Path;
 use worklens_core::SubmoduleEntry;
 
@@ -76,10 +72,11 @@ pub async fn list(root: &Path) -> Result<Vec<SubmoduleEntry>> {
 
     let mut result = Vec::new();
     for (name, (path, url, branch)) in submodules_map {
-        let (status_char, commit, status_branch) = statuses
-            .get(&path)
-            .cloned()
-            .unwrap_or((' ', String::new(), None));
+        let (status_char, commit, status_branch) =
+            statuses
+                .get(&path)
+                .cloned()
+                .unwrap_or((' ', String::new(), None));
 
         let status = match status_char {
             '-' => "uninitialized",
@@ -116,12 +113,7 @@ pub async fn init(root: &Path, path: Option<&str>) -> Result<Value> {
     Ok(json!({ "success": true, "action": "submodule_init", "output": out }))
 }
 
-pub async fn update(
-    root: &Path,
-    path: Option<&str>,
-    recursive: bool,
-    init: bool,
-) -> Result<Value> {
+pub async fn update(root: &Path, path: Option<&str>, recursive: bool, init: bool) -> Result<Value> {
     let mut args = vec!["submodule", "update"];
     if init {
         args.push("--init");

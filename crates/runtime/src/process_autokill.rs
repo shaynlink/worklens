@@ -26,10 +26,7 @@ impl AutoKillManager {
         Self::with_db(policy, None)
     }
 
-    pub fn with_db(
-        policy: AutoKillPolicy,
-        db: Option<Arc<lilia_db::Database>>,
-    ) -> Self {
+    pub fn with_db(policy: AutoKillPolicy, db: Option<Arc<lilia_db::Database>>) -> Self {
         let mut policy = policy;
         if let Some(ref db) = db {
             if let Ok(Some(entry)) = db.system().kv_get("autokill", b"policy") {
@@ -55,13 +52,16 @@ impl AutoKillManager {
         *lock = policy.clone();
         if let Some(ref db) = self.db {
             let bytes = serde_json::to_vec(&policy).unwrap_or_default();
-            let _ = crate::storage::db_batch(db, &[BatchOperation::KvSet {
-                namespace: "autokill".into(),
-                key: b"policy".to_vec(),
-                value: bytes,
-                if_version: None,
-                expires_at_ms: None,
-            }]);
+            let _ = crate::storage::db_batch(
+                db,
+                &[BatchOperation::KvSet {
+                    namespace: "autokill".into(),
+                    key: b"policy".to_vec(),
+                    value: bytes,
+                    if_version: None,
+                    expires_at_ms: None,
+                }],
+            );
         }
     }
 
@@ -69,7 +69,10 @@ impl AutoKillManager {
         let current = self.events.lock().unwrap().clone();
         if current.is_empty() {
             if let Some(ref db) = self.db {
-                if let Ok(items) = db.system().json_scan("autokill_events", &lilia_db::Scan::all().limit(50)) {
+                if let Ok(items) = db
+                    .system()
+                    .json_scan("autokill_events", &lilia_db::Scan::all().limit(50))
+                {
                     return items
                         .into_iter()
                         .filter_map(|entry| serde_json::from_value(entry.value()).ok())
@@ -166,12 +169,15 @@ impl AutoKillManager {
 
                 self.execute_action(proc.pid, action);
                 if let Some(ref db) = self.db {
-                    let _ = crate::storage::db_batch(db, &[BatchOperation::JsonPut {
-                        space: "autokill_events".into(),
-                        id: event.id.clone(),
-                        value: serde_json::to_value(&event).unwrap_or_default(),
-                        if_version: None,
-                    }]);
+                    let _ = crate::storage::db_batch(
+                        db,
+                        &[BatchOperation::JsonPut {
+                            space: "autokill_events".into(),
+                            id: event.id.clone(),
+                            value: serde_json::to_value(&event).unwrap_or_default(),
+                            if_version: None,
+                        }],
+                    );
                 }
                 self.events.lock().unwrap().push(event.clone());
                 triggered_events.push(event);

@@ -1,7 +1,7 @@
 use super::*;
 use wiremock::{
-    Mock, MockServer, ResponseTemplate,
     matchers::{path, query_param},
+    Mock, MockServer, ResponseTemplate,
 };
 use worklens_core::*;
 

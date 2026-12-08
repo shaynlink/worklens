@@ -34,7 +34,7 @@ try {
       const trusted = await measure('graph', ['--refresh']);
       entry.trustedMs = trusted.milliseconds;
       entry.trustedSources = trusted.data.sources;
-      const tasks = await cli('tasks', '--repo', path, '--params', '{"project":"desktop","target":"check"}');
+      const tasks = await cli('tasks', '--repo', path, '--params', '{"project":"worklens-desktop","target":"check"}');
       entry.taskCount = Object.keys((tasks.taskGraph ?? tasks).tasks ?? {}).length;
     }
     results.push(entry);

@@ -1,4 +1,4 @@
-use crate::{Result, paths};
+use crate::{paths, Result};
 use sha2::{Digest, Sha256};
 use std::path::Path;
 use worklens_core::{IntegrityRecord, Project};

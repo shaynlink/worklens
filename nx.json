@@ -4,8 +4,18 @@
   "analytics": false,
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "{workspaceRoot}/package.json", "{workspaceRoot}/pnpm-lock.yaml", "{workspaceRoot}/tsconfig.base.json", "{workspaceRoot}/biome.json"],
-    "engineSources": ["{workspaceRoot}/Cargo.toml", "{workspaceRoot}/Cargo.lock", "{workspaceRoot}/crates/**/*", "{workspaceRoot}/apps/desktop/src-tauri/**/*", "{workspaceRoot}/packages/contracts/**/*", "{workspaceRoot}/tests/service.test.mjs", {"runtime": "rustc --version"}, {"runtime": "node --version"}],
-    "desktopSources": ["default", "{workspaceRoot}/packages/contracts/**/*", "{workspaceRoot}/tests/ui/**/*", "{workspaceRoot}/playwright.config.ts"]
+    "engineSources": [
+      "{workspaceRoot}/Cargo.toml",
+      "{workspaceRoot}/Cargo.lock",
+      "{workspaceRoot}/crates/**/*",
+      "{workspaceRoot}/apps/**/*",
+      "{workspaceRoot}/packages/contracts/**/*",
+      "{workspaceRoot}/extensions/**/*",
+      "{workspaceRoot}/tests/service.test.mjs",
+      "{workspaceRoot}/tests/multi-app.test.mjs",
+      {"runtime": "rustc --version"},
+      {"runtime": "node --version"}
+    ]
   },
   "targetDefaults": {
     "check": {
@@ -16,38 +26,9 @@
     },
     "lint": {
       "cache": true
-    }
-  },
-  "plugins": [
-    {
-      "plugin": "@nx/vite/plugin",
-      "options": {
-        "buildTargetName": "build",
-        "serveTargetName": "serve",
-        "devTargetName": "dev",
-        "previewTargetName": "preview",
-        "serveStaticTargetName": "serve-static",
-        "typecheckTargetName": "typecheck",
-        "buildDepsTargetName": "build-deps",
-        "watchDepsTargetName": "watch-deps"
-      }
-    }
-  ],
-  "generators": {
-    "@nx/react": {
-      "application": {
-        "babel": true,
-        "style": "css",
-        "linter": "none",
-        "bundler": "vite"
-      },
-      "component": {
-        "style": "css"
-      },
-      "library": {
-        "style": "css",
-        "linter": "none"
-      }
+    },
+    "build": {
+      "cache": true
     }
   }
 }

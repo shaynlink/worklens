@@ -1,4 +1,8 @@
-use crate::{Result, command, engines::traits::{EngineContext, ToolingEngine}};
+use crate::{
+    command,
+    engines::traits::{EngineContext, ToolingEngine},
+    Result,
+};
 use async_trait::async_trait;
 use std::path::Path;
 use worklens_core::{EngineKind, Repository, ToolStatus};
@@ -53,16 +57,28 @@ impl ToolingEngine for GhEngine {
         let root = Path::new(&repo.path);
         match action {
             "pr_list" => {
-                let out = command::run(root, "gh", &["pr", "list", "--json", "number,title,state,author,url"]).await?;
+                let out = command::run(
+                    root,
+                    "gh",
+                    &["pr", "list", "--json", "number,title,state,author,url"],
+                )
+                .await?;
                 let val: serde_json::Value = serde_json::from_slice(&out)?;
                 Ok(val)
             }
             "issue_list" => {
-                let out = command::run(root, "gh", &["issue", "list", "--json", "number,title,state,author,url"]).await?;
+                let out = command::run(
+                    root,
+                    "gh",
+                    &["issue", "list", "--json", "number,title,state,author,url"],
+                )
+                .await?;
                 let val: serde_json::Value = serde_json::from_slice(&out)?;
                 Ok(val)
             }
-            _ => Ok(serde_json::json!({ "error": format!("Unsupported gh action: {action}") })),
+            _ => Ok(serde_json::json!({
+                "error": format!("Unsupported gh action: {action}")
+            })),
         }
     }
 }

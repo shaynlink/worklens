@@ -39,7 +39,12 @@ pub fn parse_workflow_file(rel_path: &str, content: &str) -> Option<CloudDeploym
 
         // 1. Workflow Name
         if trimmed.starts_with("name:") && name.is_empty() {
-            name = trimmed.trim_start_matches("name:").trim().trim_matches('"').trim_matches('\'').to_string();
+            name = trimmed
+                .trim_start_matches("name:")
+                .trim()
+                .trim_matches('"')
+                .trim_matches('\'')
+                .to_string();
         }
 
         // 2. Triggers ('on:')
@@ -71,14 +76,22 @@ pub fn parse_workflow_file(rel_path: &str, content: &str) -> Option<CloudDeploym
         if indent == 2 && trimmed.ends_with(':') && !trimmed.starts_with('-') {
             let current_job = trimmed.trim_end_matches(':').trim().to_string();
             let cj_lower = current_job.to_ascii_lowercase();
-            if cj_lower.contains("deploy") || cj_lower.contains("publish") || cj_lower.contains("release") || cj_lower.contains("infra") {
+            if cj_lower.contains("deploy")
+                || cj_lower.contains("publish")
+                || cj_lower.contains("release")
+                || cj_lower.contains("infra")
+            {
                 deploy_jobs.push(current_job.clone());
             }
         }
 
         // 4. Environments
         if trimmed.starts_with("environment:") {
-            let env_val = trimmed.trim_start_matches("environment:").trim().trim_matches('"').trim_matches('\'');
+            let env_val = trimmed
+                .trim_start_matches("environment:")
+                .trim()
+                .trim_matches('"')
+                .trim_matches('\'');
             if !env_val.is_empty() && !env_val.contains('{') {
                 environments.insert(env_val.to_string());
             }
@@ -86,7 +99,11 @@ pub fn parse_workflow_file(rel_path: &str, content: &str) -> Option<CloudDeploym
 
         // 5. Actions detection
         if trimmed.starts_with("uses:") {
-            let action = trimmed.trim_start_matches("uses:").trim().trim_matches('"').trim_matches('\'');
+            let action = trimmed
+                .trim_start_matches("uses:")
+                .trim()
+                .trim_matches('"')
+                .trim_matches('\'');
             let action_name = action.split('@').next().unwrap_or(action).to_string();
             let a_lower = action_name.to_ascii_lowercase();
 
@@ -102,7 +119,10 @@ pub fn parse_workflow_file(rel_path: &str, content: &str) -> Option<CloudDeploym
             } else if a_lower.contains("terraform") || a_lower.contains("opentofu") {
                 is_iac = true;
                 detected_actions.push(action_name.clone());
-            } else if a_lower.contains("docker") || a_lower.contains("kubectl") || a_lower.contains("helm") {
+            } else if a_lower.contains("docker")
+                || a_lower.contains("kubectl")
+                || a_lower.contains("helm")
+            {
                 detected_actions.push(action_name.clone());
             }
         }
@@ -113,7 +133,10 @@ pub fn parse_workflow_file(rel_path: &str, content: &str) -> Option<CloudDeploym
             if cmd.contains("terraform") || cmd.contains("tofu") {
                 is_iac = true;
             }
-            if cmd.contains("aws ") || cmd.contains("serverless deploy") || cmd.contains("sam deploy") {
+            if cmd.contains("aws ")
+                || cmd.contains("serverless deploy")
+                || cmd.contains("sam deploy")
+            {
                 providers_set.insert(CloudProvider::Aws);
             }
             if cmd.contains("gcloud ") || cmd.contains("gsutil ") {
@@ -128,7 +151,10 @@ pub fn parse_workflow_file(rel_path: &str, content: &str) -> Option<CloudDeploym
         let mut rem = trimmed;
         while let Some(pos) = rem.find("secrets.") {
             let after = &rem[pos + 8..];
-            let secret_name: String = after.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+            let secret_name: String = after
+                .chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                .collect();
             if !secret_name.is_empty() {
                 secrets_used.insert(secret_name.clone());
                 let sn_lower = secret_name.to_ascii_lowercase();
@@ -145,7 +171,12 @@ pub fn parse_workflow_file(rel_path: &str, content: &str) -> Option<CloudDeploym
     }
 
     if name.is_empty() {
-        name = rel_path.split('/').last().unwrap_or(rel_path).replace(".yml", "").replace(".yaml", "");
+        name = rel_path
+            .split('/')
+            .last()
+            .unwrap_or(rel_path)
+            .replace(".yml", "")
+            .replace(".yaml", "");
     }
 
     let mut provs: Vec<CloudProvider> = providers_set.into_iter().collect();
