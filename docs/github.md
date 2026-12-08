@@ -11,7 +11,7 @@ Community builds can still use a different Client ID. The bundled installation b
 5. Copy the public **Client ID**, not the numeric App ID, into Worklens → Settings → GitHub.
 6. Start connection, open GitHub's device authorization page, enter the displayed code, and authorize the application yourself.
 
-No client secret or private key is embedded or requested by Worklens. The device code stays in service memory. The resulting user token is stored in macOS Keychain under service `dev.worklens.github`, account `github.com`. SQLite stores only the public Client ID and observed data. Token expiration or revoked authorization requires an explicit reconnection; refresh tokens are not retained.
+No client secret or private key is embedded or requested by Worklens. The device code stays in service memory. The resulting user token is stored in macOS Keychain under service `dev.worklens.github`, account `github.com`. LiliaDB stores only the public Client ID and observed data. Token expiration or revoked authorization requires an explicit reconnection; refresh tokens are not retained.
 
 Only `github.com` / `api.github.com` are supported. Enterprise hosts are not part of this alpha. Repository selection is limited by the intersection of user access and app installation permissions. SSO organizations may require an active SSO session before authorization.
 

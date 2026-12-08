@@ -19,30 +19,15 @@ uses the previously reviewed screen layouts and measurements, rather than claimi
 
 ## Components and data
 
-Existing shadcn-style Button, Input, Dialog, Tabs, and Badge primitives are reused. Dedicated SidebarToggle,
-ProjectSwitcher, WorkspaceToolbar, ViewHeading, ComponentInspector, and GitDiff components provide the desktop structure.
-No dependencies were added. Shared tokens use white, zinc neutrals, and Apple blue (`#007aff`).
+The native Ferro implementation in `crates/ui-kit` and `apps/worklens/macos` maps these measurements to AppKit / CoreGraphics / Metal components (`ThemeTokens`, `SidebarView`, `WorkspaceToolbarView`, `FloatingNavIslandView`, `ComponentInspectorView`, `GitDiffView`, `DagCanvasNsView`, `GitGraphCanvasNsView`, `CodeEditorTabView`, `AuroraTerminalWidget`) backed by the portable reducer in `crates/desktop-core` (`ferro-sdk`). Shared tokens use white, zinc neutrals, and Apple blue (`#007aff`) with automatic macOS dark-mode support.
 
 - Overview shows real changes/conflicts, discovered components, dependency counts, and recent commits.
-- Architecture retains ELK layout and React Flow interaction, search, type/external filters, list view, relation evidence, and trusted task-graph inspection. Its module inspector sits beside the graph.
-- Git shows conflicts, unstaged and staged changes, unified diffs, history, branches, and worktrees. Remote references remain last known; Refresh does not fetch.
-- Stage, commit, and sync are disabled because the engine exposes observation only. No write behavior is simulated.
-- Settings exposes persistent start-page, sidebar, density and motion preferences, plus repository trust and tool diagnostics. It retains the application's English language. Editor selection and restore-project behavior from the mock are not presented as implemented preferences.
+- Architecture uses deterministic Rust Sugiyama DAG layout (`crates/desktop-core/src/dag_layout.rs`) rendered via CoreGraphics (`DagCanvasNsView`), with search, type/external filters, list view, relation evidence, and trusted task-graph inspection beside the canvas.
+- Git shows conflicts, unstaged and staged changes, unified & split diffs, commit graph (`GitGraphCanvasNsView`), 3-way merge, code editor + fuzzy finder (`⌘P`), branches, stashes, worktrees, LFS, submodules, signing, and GitHub governance.
+- Settings exposes persistent start-page, sidebar, density and motion preferences, plus repository trust, profiles, transports, permissions, plugins, and tool diagnostics.
 
-The pre-existing V1 simplification is preserved: deferred alpha pages and their tests live in
-`apps/desktop/archive` and `tests/archive`. Those archives are not compiled or executed by the V1 application.
+For post-V1 Ferro migration screens (AuroraTerm Metal 120 Hz, Cloud, Processes + `LocalPreviewWebView` `localhost`-only `WKWebView`, Engines, Workspaces, and companion apps `AuroraTerm.app` + `Worklens Widgets.app`), see `docs/migration-ferro/`.
 
 ## Validation
 
-The browser regression suite checks independent panel motion using animation-frame geometry, stationary
-toolbar/navigation during collapse, focus restoration, retained Git selection, reduced motion, persisted
-preferences, search, project-opening errors, trust settings, graph filtering/selection, and Git inspection.
-Screenshots are generated at 1440 × 900 and the native minimum size of 1000 × 700.
-
-The in-app Browser successfully exercised sidebar and Settings navigation without console errors but returned
-blank screenshot output. Visual review therefore used the repository's Playwright fixture screenshots.
-Fixture data is injected only in test mode; it is never substituted for real repository data in production.
-
-The test server uses port 1421 by default (override with `WORKLENS_TEST_PORT`) so it does not interrupt
-an active Tauri development server on port 1420. Native packaging, keychain flows, and real repository trust
-are separate from the frontend validation performed for this design change.
+Unit and integration validation runs natively via Rust tests (`crates/desktop-core`, `crates/ui-kit`, `crates/client-sdk`, `crates/runtime`, `ferro-macos-runtime --features preview-webview`), CLI/MCP parity (`tests/service.test.mjs`), multi-app Unix socket tests (`tests/multi-app.test.mjs`), and release macOS bundle signing (`codesign --verify --deep --strict`). Interactive GUI acceptance and live Keychain flows are tracked separately in [acceptance](acceptance.md).

@@ -2,20 +2,24 @@
 
 ## Build
 
-See [Contributing](../CONTRIBUTING.md) for prerequisites. From the cloned repository:
+See [Contributing](../CONTRIBUTING.md) for prerequisites (including sibling `../ferro` checkout). From the cloned repository:
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm build
+cargo check --workspace
+ferro package macos --project apps/worklens --arch arm64 --format zip --ad-hoc
+ferro package macos --project apps/aurora-term --arch arm64 --format zip --ad-hoc
+ferro package macos --project apps/worklens-widgets --arch arm64 --format zip --ad-hoc
+cargo build --release -p worklens -p aurora-term
 ```
 
 Outputs:
 
-- `target/release/bundle/macos/Worklens.app`
-- `target/release/bundle/dmg/Worklens_0.1.0-alpha.1_aarch64.dmg`
-- `target/release/worklens` (CLI and MCP)
+- Cockpit application bundle & archive: `apps/worklens/dist/macos/bundle/Worklens.app` and `apps/worklens/dist/macos/Worklens-0.1.0-arm64.zip`
+- Standalone Metal terminal bundle & archive: `apps/aurora-term/dist/macos/bundle/AuroraTerm.app` and `apps/aurora-term/dist/macos/AuroraTerm-0.1.0-arm64.zip`
+- Menu-bar widget & HUD bundle & archive: `apps/worklens-widgets/dist/macos/bundle/Worklens Widgets.app` and `apps/worklens-widgets/dist/macos/Worklens Widgets-0.1.0-arm64.zip`
+- CLI / MCP binaries: `target/release/worklens` and `target/release/aurora-term`
 
-Open the locally built app, or mount the DMG and copy the app into Applications. Put the matching CLI binary in a directory on your PATH. The bundle uses local ad-hoc signing to seal resources, not an Apple Developer ID. Developer ID signing, Apple notarization, public distribution and automatic updates are not provided in this alpha. Gatekeeper may block downloaded builds; prefer building locally rather than disabling system protections.
+Open the locally built `.app` bundles directly or copy them into `/Applications`. Put the matching CLI binaries in a directory on your PATH. The bundle uses local ad-hoc signing to seal resources, not an Apple Developer ID. Developer ID signing, Apple notarization, public distribution and automatic updates are not provided in this alpha. Gatekeeper may block downloaded builds; prefer building locally rather than disabling system protections.
 
 No API server, container, subscription or LLM provider is necessary. GitHub features require the optional [GitHub App setup](github.md).
 
@@ -36,6 +40,6 @@ Tool discovery uses the inherited PATH plus conventional Homebrew, Cargo and use
 - Stale snapshot: inspect the source timestamp and detail. Use **Refresh graph** to recollect architecture. A workspace-wide refresh does not imply remote Git fetch.
 - Large graph: the architecture canvas is bounded to 300 matching nodes; narrow the filter. Catalog/list and CLI preserve the full collected model. Collection output itself is bounded.
 
-To stop the local service, identify its exact process in Activity Monitor: the executable is `worklens serve` or `Worklens.app/Contents/MacOS/worklens-desktop serve`. Quit the desktop first and terminate that specific service process. It is not registered with launchd. Never terminate unrelated Git/Cargo/Node processes to troubleshoot Worklens.
+To stop the local service, identify its exact process in Activity Monitor: the executable is `worklens serve` or `Worklens.app/Contents/MacOS/worklens-macos serve`. Quit the desktop apps first and terminate that specific service process. It is not registered with launchd. Never terminate unrelated Git/Cargo/Node processes to troubleshoot Worklens.
 
 To remove local state, disconnect GitHub in Settings, quit the app and its service, then move only the exact Worklens data directory reported by doctor to Trash. This removes saved repositories, trust decisions, cached snapshots and agent events. Your inspected repositories are untouched. If the app cannot start, remove the `dev.worklens.github` / `github.com` credential using Keychain Access. Revoke the app's authorization on GitHub separately if desired. Delete the app and CLI copies to uninstall.

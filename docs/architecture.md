@@ -3,19 +3,26 @@
 Worklens is an independent Apache-2.0 project. No nvbes code or domain configuration is required.
 
 ```text
-React / Tauri commands ─┐
-CLI ───────────────────┼─ Unix socket v1 ─ Service ─ Git / Cargo / trusted Nx + pnpm
-MCP stdio (rmcp) ───────┘                  │        └ GitHub read-only API
-                                         ├ SQLite: settings, snapshots, agent events
-                                         └ macOS Keychain: GitHub token
+Worklens.app ──────────┐
+AuroraTerm.app ────────┤
+Worklens Widgets.app ──┼─ Unix socket v1 ─ Service ─ Git / Cargo / trusted Nx + pnpm
+CLI ───────────────────┤                   │        └ GitHub API
+MCP stdio (rmcp) ──────┘                   ├ LiliaDB: settings, snapshots, agent events
+                                           └ macOS Keychain: GitHub token
 ```
 
 ## Modules
 
 - `crates/core`: serializable model, stable identities, impact traversal, presence rules, versioned request/response contract and TypeScript exporter.
-- `crates/runtime`: bounded subprocesses, connectors, SQLite, shared business operations, socket lifecycle, authentication.
+- `crates/runtime`: bounded subprocesses, connectors, LiliaDB storage (`lilia-db`), shared business operations, socket lifecycle, authentication and extension/plugin manager.
 - `crates/cli`: human CLI and the official `rmcp` stdio server. Neither implements independent business state.
-- `apps/desktop`: Tauri host and React client. Tauri forwards typed requests; the frontend cannot invoke a shell.
+- `crates/client-sdk`: shared async Unix-socket client SDK (`WorklensClient`) for native GUI apps and widgets.
+- `crates/desktop-core`: portable Ferro application state, reducer (`ferro-sdk`), Sugiyama DAG layout (`dag_layout`), Git graph layout, UTF-16 syntax highlighter and LiliaDB-backed `WindowManager`.
+- `crates/ui-kit`: native `AppKit` / `CoreGraphics` / `Metal` widget library (`ThemeTokens`, controls, DAG/Git canvases, `CodeEditorView`, `AuroraTerminalWidget` Metal 120 Hz renderer).
+- `apps/worklens`: native Ferro desktop cockpit (`Worklens.app`); embeds `LocalPreviewWebView` (`WKWebView` strictly confined to `localhost`/`127.0.0.1`/`[::1]`, zero JS/IPC bridge) solely in `DebugToolsDrawer`.
+- `apps/aurora-term`: standalone Ferro Metal 120 Hz terminal (`AuroraTerm.app` + CLI) connected to the same shared runtime.
+- `apps/worklens-widgets`: macOS menu-bar `NSStatusItem` and floating HUD (`Worklens Widgets.app`).
+- `extensions/`: declarative extension plugins (`plugin.json` manifests).
 - `packages/contracts`: deterministic Rust-derived TypeScript declarations. CI rejects drift.
 
 One service instance per data directory, protected by a file lock. The desktop and CLI start it on demand; no launch agent or system daemon is installed. It persists until terminated. Directory permissions are 0700, socket permissions 0600. Requests are newline-delimited JSON with a 16 MB limit and 120-second timeout. The local API is not an HTTP listener.
@@ -34,7 +41,7 @@ The desktop requests metadata automatically when a component is selected. Result
 
 Integrity records distinguish measured SHA-256 manifest fingerprints from declared pnpm lockfile SRI and exact Cargo.lock crate checksums. Lockfile declarations do not verify downloaded archives. Missing or ambiguous checksums stay unavailable. Nx affected requires `checkAffected: true`, trusted execution, an Nx member identity, and explicit `base`/`head` references (defaults `main`/`HEAD`); Git resolves them to immutable commits before `nx show projects --affected --json`. This comparison excludes uncommitted changes. Untrusted, failed or inapplicable Nx queries return `affected: null` with a reason, never a misleading false.
 
-Every collected graph has source timestamps and availability. Relations preserve observed / declared / candidate evidence and their origin. Cached graph data is marked stale until refreshed. GitHub failures can return the last SQLite snapshot with a stale status and failure explanation; they cannot become a fresh success. CI is queried using the PR head SHA, not the latest branch result. Local impact uses the selected worktree's current graph, not a reconstruction of the PR's historical graph.
+Every collected graph has source timestamps and availability. Relations preserve observed / declared / candidate evidence and their origin. Cached graph data is marked stale until refreshed. GitHub failures can return the last LiliaDB snapshot with a stale status and failure explanation; they cannot become a fresh success. CI is queried using the PR head SHA, not the latest branch result. Local impact uses the selected worktree's current graph, not a reconstruction of the PR's historical graph.
 
 The passive JavaScript catalogue scopes tracked/unignored manifests to the inclusions and exclusions in `pnpm-workspace.yaml` when present; the root package remains included. Excluded manifests create neither package nodes nor dependency edges. Cached graphs are also filtered against current workspace membership. Without a pnpm workspace, discovered manifests are labelled JavaScript, not pnpm. Workspace parsing is passive and never executes repository code; invalid configurations report an error instead of expanding discovery. The trusted pnpm connector adds resolution evidence (depth 1) from installed modules, or from the lockfile when the local pnpm supports `list --lockfile-only` (pnpm 10.23.0+ with a lockfile present); full recursive package resolution is not claimed. Cargo resolution uses default features and all target configurations; offline failure falls back to workspace-member metadata with partial status and no resolved edges/features.
 
@@ -56,10 +63,10 @@ Each transport request recovers a missing or refused socket by starting the serv
 
 ## Sources
 
-- [Tauri process model](https://v2.tauri.app/concept/process-model/)
+- [Ferro native architecture ADR](migration-ferro/ADR-001-ferro-native-architecture.md)
 - [GitHub App device authorization](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app)
 - [Official Rust MCP SDK](https://github.com/modelcontextprotocol/rust-sdk)
 - [Rustup automatic installation control](https://github.com/rust-lang/rustup/blob/main/src/config.rs)
-- [ELK JavaScript API](https://github.com/kieler/elkjs)
+- [Nx project configuration and task graph concepts](https://nx.dev/concepts/task-pipeline-configuration)
 
 Consulted 2026-09-10. Tool versions are locked in Cargo.lock and pnpm-lock.yaml; connector incompatibility is surfaced, not repaired by installing tools.

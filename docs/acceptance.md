@@ -109,6 +109,23 @@ The CLI, macOS app and DMG were rebuilt; strict ad-hoc app signature verificatio
 3. Record native first-known-state timing on a quiet machine and repeat under representative repository load.
 4. Check the actual remote GitHub Actions result for the delivered PR; local success does not imply remote CI success.
 
+### Functional increment: native Ferro migration qualification (Phases 0–8)
+
+The Worklens desktop cockpit (`apps/worklens`, `Worklens.app`), standalone Metal terminal (`apps/aurora-term`, `AuroraTerm.app`), and menu-bar widget/HUD (`apps/worklens-widgets`, `Worklens Widgets.app`) now run natively on Ferro (`AppKit`, `CoreGraphics`, `Metal`) and connect to the shared `worklens-runtime` daemon over `service.sock` alongside `crates/cli` (`worklens` + MCP `rmcp`). `DebugToolsDrawer` embeds `LocalPreviewWebView` (`WKWebView`) restricted to `localhost`, `127.0.0.1`, and `[::1]` without any Worklens JS/IPC bridge.
+
+Automated verification on isolated `WORKLENS_DATA_DIR` paths (the active user database was not used):
+
+- Integration suites: `node --test tests/service.test.mjs tests/multi-app.test.mjs` passed (`2 passed, 0 failed`), validating CLI/MCP parity, `aurora-term` CLI, socket permissions (`0700` data dir / `0600` `service.sock`), and plugin manifests.
+- Ferro runtime & unit suites: `ferro-macos-runtime --features preview-webview` (`7 passed, 2 suites`), `worklens-client-sdk` + `worklens-desktop-core` + `worklens-ui-kit` + `worklens-macos` + `aurora-term` + `worklens-widgets` (`13 passed, 11 suites`), `worklens-runtime` `plugins`/`transports` (`2 passed, 2 suites`), and `export-contracts --check` passed.
+- Release packaging & signing: `ferro package macos --arch arm64 --format zip --ad-hoc` built and `codesign --verify --deep --strict` verified `Worklens.app` (`18M`, `8.7M` zip), `AuroraTerm.app` (`16M`, `8.1M` zip), and `Worklens Widgets.app` (`16M`, `7.8M` zip).
+- Isolated release timing on this Apple Silicon host: `service.sock` ready in `366.10 ms`; `worklens open` `179.15 ms`, `status` `86.30 ms`, `git` `90.36 ms`, `graph` `669.60 ms`, `plugins list` `13.37 ms`, `engines list` `1,496.53 ms`; `aurora-term --help` `409.50 ms`.
+
+Remaining interactive macOS gates (require a logged-in GUI session, not claimed by automated headless checks):
+
+1. Visual inspection and `leaks` profiling of interactive `Worklens.app` / `AuroraTerm.app` / `Worklens Widgets.app` sessions (including 120 Hz ProMotion Metal scrolling and `NSStatusItem` popover interaction).
+2. Live Keychain authorization (`SecKeychainFindGenericPassword`) inside signed `.app` bundles and the live GitHub App recipe.
+3. Optional Nx task-graph verification (`tests/local-recipe.mjs`) requires `node_modules/.bin/nx` to be installed first; without local `nx`, `worklens tasks` refuses to install dependencies automatically.
+
 ## Explicit limits
 
 - One repository at a time in the UI, local desktop alpha only; no multi-user authorization boundary.
