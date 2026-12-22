@@ -1,0 +1,18 @@
+{
+  "id": "hello-worklens-plugin",
+  "name": "Worklens Diagnostic Helper",
+  "version": "0.1.0",
+  "description": "Reference custom Worklens extension providing a declarative workspace diagnostic engine.",
+  "author": "Worklens Contributors",
+  "engines": [
+    {
+      "id": "worklens-env-check",
+      "name": "Environment Diagnostic",
+      "kind": "custom",
+      "binaries": ["git", "cargo"],
+      "manifestPatterns": ["Cargo.toml", "package.json"],
+      "supportedActions": ["status", "version"]
+    }
+  ],
+  "permissions": []
+}

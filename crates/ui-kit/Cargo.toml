@@ -1,0 +1,27 @@
+[package]
+name = "worklens-ui-kit"
+description = "Reusable native AppKit UI primitives, theme adapter, layout containers, and CoreGraphics/Metal helpers for Worklens."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+worklens-desktop-core = { path = "../desktop-core" }
+aurora-core = { path = "../aurora-core" }
+aurora-blocks = { path = "../aurora-blocks" }
+aurora-mux = { path = "../aurora-mux" }
+aurora-render = { path = "../aurora-render" }
+aurora-tools = { path = "../aurora-tools" }
+aurora-bridge = { path = "../aurora-bridge" }
+aurora-canvas = { path = "../aurora-canvas" }
+objc2.workspace = true
+objc2-app-kit.workspace = true
+objc2-foundation.workspace = true
+objc2-quartz-core.workspace = true
+objc2-core-graphics.workspace = true
+objc2-core-foundation.workspace = true
+objc2-core-text.workspace = true
+objc2-metal.workspace = true
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true

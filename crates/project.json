@@ -1,0 +1,11 @@
+{
+  "name": "engine",
+  "projectType": "library",
+  "targets": {
+    "check": { "inputs": ["engineSources"], "command": "cargo check --workspace && cargo run -p worklens-core --bin export-contracts -- --check" },
+    "test": { "inputs": ["engineSources"], "command": "cargo test --workspace && cargo build -p worklens -p aurora-term && node --test tests/service.test.mjs tests/multi-app.test.mjs" },
+    "lint": { "inputs": ["engineSources"], "command": "cargo fmt -p worklens-client-sdk -p worklens-desktop-core -p worklens-ui-kit -- --check && cargo clippy --no-deps -p worklens-client-sdk -p worklens-desktop-core -p worklens-ui-kit --all-targets -- -D warnings && cargo check --workspace" },
+    "contracts": { "command": "cargo run -p worklens-core --bin export-contracts", "cache": false },
+    "build": { "inputs": ["engineSources"], "command": "cargo build -p worklens --release", "outputs": ["{workspaceRoot}/target/release/worklens"] }
+  }
+}

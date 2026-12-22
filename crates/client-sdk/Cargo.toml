@@ -1,0 +1,17 @@
+[package]
+name = "worklens-client-sdk"
+description = "Shared Rust IPC client, service launcher, file watcher, and path confinement SDK for Worklens apps."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+worklens-core = { path = "../core" }
+worklens-runtime = { path = "../runtime" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

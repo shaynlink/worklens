@@ -1,0 +1,12 @@
+[package]
+name = "aurora-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aurora-core = { path = "../aurora-core" }
+aurora-blocks = { path = "../aurora-blocks" }
+serde.workspace = true
+thiserror.workspace = true
+uuid.workspace = true

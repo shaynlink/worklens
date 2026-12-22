@@ -1,0 +1,12 @@
+[package]
+name = "aurora-blocks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aurora-core = { path = "../aurora-core" }
+serde.workspace = true
+thiserror.workspace = true
+chrono.workspace = true
+uuid.workspace = true

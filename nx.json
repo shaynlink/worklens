@@ -2,9 +2,33 @@
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "defaultBase": "main",
   "analytics": false,
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "{workspaceRoot}/package.json", "{workspaceRoot}/pnpm-lock.yaml", "{workspaceRoot}/tsconfig.base.json", "{workspaceRoot}/biome.json"],
+    "engineSources": [
+      "{workspaceRoot}/Cargo.toml",
+      "{workspaceRoot}/Cargo.lock",
+      "{workspaceRoot}/crates/**/*",
+      "{workspaceRoot}/apps/**/*",
+      "{workspaceRoot}/packages/contracts/**/*",
+      "{workspaceRoot}/extensions/**/*",
+      "{workspaceRoot}/tests/service.test.mjs",
+      "{workspaceRoot}/tests/multi-app.test.mjs",
+      {"runtime": "rustc --version"},
+      {"runtime": "node --version"}
+    ]
+  },
   "targetDefaults": {
-    "check": { "cache": true },
-    "test": { "cache": true },
-    "lint": { "cache": true }
+    "check": {
+      "cache": true
+    },
+    "test": {
+      "cache": true
+    },
+    "lint": {
+      "cache": true
+    },
+    "build": {
+      "cache": true
+    }
   }
 }

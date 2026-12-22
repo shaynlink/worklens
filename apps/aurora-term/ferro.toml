@@ -1,0 +1,13 @@
+schema = 2
+
+[app]
+name = "AuroraTerm"
+id = "dev.worklens.auroraterm"
+targets = ["macos", "windows", "linux"]
+version = "0.1.0"
+build_number = 1
+
+[macos]
+package = "aurora-term"
+icon = "assets/macos/AppIcon.icns"
+resources_dir = "assets/macos/resources"

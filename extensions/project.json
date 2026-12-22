@@ -1,0 +1,18 @@
+{
+  "name": "extensions",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "extensions",
+  "projectType": "library",
+  "tags": ["extensions", "plugins"],
+  "targets": {
+    "check": {
+      "command": "node -e \"const fs=require('fs'),p=require('path');for(const d of fs.readdirSync('extensions',{withFileTypes:true})){if(!d.isDirectory())continue;const m=path.join('extensions',d.name,'plugin.json');const j=JSON.parse(fs.readFileSync(m,'utf8'));if(!j.id||!j.name||!j.version)throw new Error('Invalid plugin manifest: '+m);}\""
+    },
+    "test": {
+      "command": "cargo test -p worklens-runtime --test plugins"
+    },
+    "lint": {
+      "command": "pnpm exec biome check extensions"
+    }
+  }
+}

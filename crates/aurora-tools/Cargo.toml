@@ -1,0 +1,14 @@
+[package]
+name = "aurora-tools"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+regex = "1"
+serde.workspace = true
+thiserror.workspace = true
+chrono.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3"

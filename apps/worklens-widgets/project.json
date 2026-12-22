@@ -1,0 +1,34 @@
+{
+  "name": "worklens-widgets",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/worklens-widgets/src",
+  "projectType": "application",
+  "tags": ["app", "ferro", "widget", "multi-platform"],
+  "targets": {
+    "check": {
+      "inputs": ["engineSources"],
+      "command": "cargo check -p worklens-widgets"
+    },
+    "test": {
+      "inputs": ["engineSources"],
+      "command": "cargo test -p worklens-widgets"
+    },
+    "lint": {
+      "inputs": ["engineSources"],
+      "command": "cargo clippy -p worklens-widgets --all-targets -- -D warnings"
+    },
+    "dev": {
+      "command": "ferro dev macos --project apps/worklens-widgets",
+      "continuous": true,
+      "cache": false
+    },
+    "build": {
+      "inputs": ["engineSources"],
+      "command": "ferro build macos --release --project apps/worklens-widgets"
+    },
+    "bundle": {
+      "command": "ferro package macos --project apps/worklens-widgets --arch arm64 --format zip --ad-hoc",
+      "cache": false
+    }
+  }
+}

@@ -1,0 +1,34 @@
+[package]
+name = "worklens-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+worklens-core = { path = "../core" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+lilia-core = { git = "https://github.com/shaynlink/liliadb.git", rev = "bd3020dea12ea9430078955ece8bc327af6fd7df" }
+lilia-db = { git = "https://github.com/shaynlink/liliadb.git", rev = "bd3020dea12ea9430078955ece8bc327af6fd7df" }
+lilia-graph = { git = "https://github.com/shaynlink/liliadb.git", rev = "bd3020dea12ea9430078955ece8bc327af6fd7df" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+keyring = { version = "3.6.3", features = ["apple-native"] }
+directories = "6"
+fs2 = "0.4"
+globset = "0.4"
+serde_yaml_ng = "0.10"
+toml = "0.9"
+sha2 = "0.10"
+notify.workspace = true
+sysinfo.workspace = true
+regex = "1"
+libc = "0.2"
+async-trait = "0.1"
+
+[dev-dependencies]
+tempfile.workspace = true
+wiremock = "0.6"
