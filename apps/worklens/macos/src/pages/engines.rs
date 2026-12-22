@@ -1,4 +1,4 @@
-//! Engines & Extensions page: realtime container/K8s/devcontainer telemetry, actions, logs & plugin installer.
+//! Engines & Extensions page: realtime Oasys and local-engine telemetry, actions, logs & plugin installer.
 
 use ferro_macos_runtime::MacosEventSender;
 use objc2::rc::Retained;
@@ -70,7 +70,7 @@ impl EnginesPageView {
         let search = SearchField::new(
             mtm,
             NSRect::new(NSPoint::new(w - 390.0, 8.0), NSSize::new(260.0, 26.0)),
-            "Filter containers/pods…",
+            "Filter Oasys and local engines…",
             move |q| ss.dispatch(DesktopEvent::Ops(OpsEvent::EngineFilterQuery(q))),
         );
         search
@@ -302,6 +302,39 @@ impl EnginesPageView {
             doc.addSubview(&title);
             y += 24.0;
 
+            if eng.engine_id == "oasys" {
+                for (idx, &(label, action)) in oasys_actions().iter().enumerate() {
+                    let column = idx % 4;
+                    let row = idx / 4;
+                    let s = self.sender.clone();
+                    let eid = eng.engine_id.clone();
+                    let button = ActionButton::new(
+                        self.mtm,
+                        NSRect::new(
+                            NSPoint::new(
+                                8.0 + f64::from(column as u32) * 92.0,
+                                y + f64::from(row as u32) * 26.0,
+                            ),
+                            NSSize::new(86.0, 22.0),
+                        ),
+                        label,
+                        ButtonStyle::Secondary,
+                        theme,
+                        move || {
+                            s.dispatch(DesktopEvent::Ops(OpsEvent::EngineExecuteAction {
+                                engine_id: eid.clone(),
+                                action: (*action).to_owned(),
+                                instance_id: String::new(),
+                            }));
+                        },
+                    );
+                    doc.addSubview(button.view());
+                    self.action_buttons.push(button);
+                }
+                let rows = oasys_actions().len().div_ceil(4);
+                y += f64::from(rows as u32) * 26.0;
+            }
+
             for inst in eng.instances.iter().filter(|i| {
                 q.is_empty()
                     || i.name.to_ascii_lowercase().contains(&q)
@@ -319,30 +352,28 @@ impl EnginesPageView {
                 ));
                 doc.addSubview(&lbl);
 
-                for (act_lbl, act, ox) in [
-                    ("Stop", "stop", 220.0),
-                    ("Restart", "restart", 148.0),
-                    ("Logs", "logs", 76.0),
-                ] {
-                    let s = self.sender.clone();
-                    let eid = eng.engine_id.clone();
-                    let iid = inst.id.clone();
-                    let btn = ActionButton::new(
-                        self.mtm,
-                        NSRect::new(NSPoint::new(w - ox, y - 2.0), NSSize::new(66.0, 22.0)),
-                        act_lbl,
-                        ButtonStyle::Secondary,
-                        theme,
-                        move || {
-                            s.dispatch(DesktopEvent::Ops(OpsEvent::EngineExecuteAction {
-                                engine_id: eid.clone(),
-                                action: act.to_owned(),
-                                instance_id: iid.clone(),
-                            }));
-                        },
-                    );
-                    doc.addSubview(btn.view());
-                    self.action_buttons.push(btn);
+                if eng.engine_id != "oasys" {
+                    for (act_lbl, act, ox) in engine_actions() {
+                        let s = self.sender.clone();
+                        let eid = eng.engine_id.clone();
+                        let iid = inst.id.clone();
+                        let btn = ActionButton::new(
+                            self.mtm,
+                            NSRect::new(NSPoint::new(w - ox, y - 2.0), NSSize::new(66.0, 22.0)),
+                            act_lbl,
+                            ButtonStyle::Secondary,
+                            theme,
+                            move || {
+                                s.dispatch(DesktopEvent::Ops(OpsEvent::EngineExecuteAction {
+                                    engine_id: eid.clone(),
+                                    action: act.to_owned(),
+                                    instance_id: iid.clone(),
+                                }));
+                            },
+                        );
+                        doc.addSubview(btn.view());
+                        self.action_buttons.push(btn);
+                    }
                 }
                 y += 26.0;
             }
@@ -356,16 +387,36 @@ fn matches_category(filter: EngineCategoryFilter, id: &str, kind: &EngineKind) -
     let lower = id.to_ascii_lowercase();
     match filter {
         EngineCategoryFilter::All => true,
-        EngineCategoryFilter::Docker => lower.contains("docker"),
         EngineCategoryFilter::Oci => {
             lower.contains("podman") || matches!(kind, EngineKind::Container)
         }
         EngineCategoryFilter::AppleContainer => lower.contains("apple"),
-        EngineCategoryFilter::Kubernetes => {
-            matches!(kind, EngineKind::Kubernetes)
-                || lower.contains("k8s")
-                || lower.contains("kubectl")
-        }
-        EngineCategoryFilter::Devcontainer => lower.contains("dev"),
+        EngineCategoryFilter::Oasys => matches!(kind, EngineKind::Oasys) || lower == "oasys",
     }
+}
+
+fn engine_actions() -> [(&'static str, &'static str, f64); 3] {
+    [
+        ("Stop", "stop", 220.0),
+        ("Restart", "restart", 148.0),
+        ("Logs", "logs", 76.0),
+    ]
+}
+
+fn oasys_actions() -> [(&'static str, &'static str); 13] {
+    [
+        ("Doctor", "doctor"),
+        ("Manifest", "manifest-validate"),
+        ("Services", "service-status"),
+        ("Cluster", "cluster-status"),
+        ("CRI", "cri-status"),
+        ("Network", "cri-recover-network-dry-run"),
+        ("Platform", "platform-status"),
+        ("Tools", "platform-tools"),
+        ("Routes", "gateway-routes"),
+        ("DNS", "dns-list"),
+        ("State", "state-status"),
+        ("Identity", "auth-whoami"),
+        ("Plan", "env-apply-dry-run"),
+    ]
 }

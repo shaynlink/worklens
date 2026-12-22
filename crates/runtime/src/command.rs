@@ -1,4 +1,4 @@
-use crate::{error, Result};
+use crate::{Result, error};
 use std::{path::Path, process::Stdio, time::Duration};
 use tokio::{io::AsyncReadExt, process::Command};
 
@@ -40,7 +40,13 @@ pub async fn run_full(
     );
     if let Some(home) = directories::BaseDirs::new() {
         search.extend(
-            [".cargo/bin", ".local/share/pnpm", ".local/bin"].map(|p| home.home_dir().join(p)),
+            [
+                ".cargo/bin",
+                ".local/share/pnpm",
+                ".local/bin",
+                ".oasys/bin",
+            ]
+            .map(|p| home.home_dir().join(p)),
         );
     }
     let executable_path =

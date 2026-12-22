@@ -311,6 +311,11 @@ pub(crate) fn reduce_ops_event(state: &mut DesktopState, event: OpsEvent) -> Vec
             action,
             instance_id,
         } => {
+            let caller_id = if engine_id == "oasys" {
+                "worklens"
+            } else {
+                "client"
+            };
             let params = if instance_id.is_empty() {
                 json!({})
             } else {
@@ -321,7 +326,7 @@ pub(crate) fn reduce_ops_event(state: &mut DesktopState, event: OpsEvent) -> Vec
                     state,
                     Operation::EngineExecute,
                     repo.clone(),
-                    json!({ "engineId": engine_id, "action": action, "params": params }),
+                    json!({ "engineId": engine_id, "action": action, "params": params, "callerId": caller_id }),
                 ),
                 queue_op(state, Operation::EngineRealtimeList, repo, json!({})),
             ]
@@ -476,6 +481,7 @@ pub(crate) fn apply_ops_backend(state: &mut DesktopState, op: &Operation, data: 
             let logs = data
                 .get("data")
                 .and_then(|d| d.get("logs"))
+                .or_else(|| data.get("data").and_then(|d| d.get("output")))
                 .and_then(Value::as_str)
                 .unwrap_or(stdout);
             if !logs.is_empty() {

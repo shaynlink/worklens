@@ -364,7 +364,7 @@ impl MacosHost<WorklensWidgetsApp> for WidgetsHost {
                 );
             }
             add(
-                &format!("Container/K8s Engines ({})", state.engines.len()),
+                &format!("Oasys & Local Engines ({})", state.engines.len()),
                 true,
             );
             for e in state.engines.iter().take(6) {

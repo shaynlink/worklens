@@ -63,32 +63,21 @@ impl PreviewViewport {
 pub enum EngineCategoryFilter {
     #[default]
     All,
-    Docker,
     Oci,
     AppleContainer,
-    Kubernetes,
-    Devcontainer,
+    Oasys,
 }
 
 impl EngineCategoryFilter {
-    pub const ALL: [Self; 6] = [
-        Self::All,
-        Self::Docker,
-        Self::Oci,
-        Self::AppleContainer,
-        Self::Kubernetes,
-        Self::Devcontainer,
-    ];
+    pub const ALL: [Self; 4] = [Self::All, Self::Oci, Self::AppleContainer, Self::Oasys];
 
     #[must_use]
     pub const fn title(self) -> &'static str {
         match self {
             Self::All => "All",
-            Self::Docker => "Docker",
             Self::Oci => "OCI",
             Self::AppleContainer => "Apple",
-            Self::Kubernetes => "K8s",
-            Self::Devcontainer => "Devcontainer",
+            Self::Oasys => "Oasys",
         }
     }
 }

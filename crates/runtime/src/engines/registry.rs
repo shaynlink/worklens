@@ -1,5 +1,5 @@
 use super::traits::{EngineContext, ToolingEngine};
-use crate::{error, permissions::PermissionManager, Result};
+use crate::{Result, error, permissions::PermissionManager};
 use std::{
     collections::HashMap,
     path::Path,
@@ -81,6 +81,10 @@ impl EngineRegistry {
         caller_id: &str,
         permissions: &PermissionManager,
     ) -> Result<serde_json::Value> {
+        if !repo.trusted {
+            return Err(error("Repository trust required for engine execution"));
+        }
+
         let engine = self
             .get(engine_id)
             .ok_or_else(|| error(format!("Engine '{engine_id}' not found")))?;

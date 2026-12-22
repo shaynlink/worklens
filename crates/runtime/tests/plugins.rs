@@ -1,7 +1,7 @@
 use tempfile::tempdir;
 use worklens_core::EngineKind;
 use worklens_runtime::{
-    engines::{builtins, EngineRegistry},
+    engines::{EngineRegistry, builtins},
     permissions::PermissionManager,
     plugins::PluginManager,
 };
@@ -17,12 +17,22 @@ async fn test_plugin_installation_and_engine_sync() {
 
     // Initial builtin engines list
     let initial_engines = registry.list().await;
-    assert_eq!(initial_engines.len(), 14); // pnpm, npm, yarn, cargo, nx, iac, git, scw, gh, docker, oci, apple-container, kubernetes, devcontainer
-    assert!(initial_engines.iter().any(|e| e.id == "docker" && e.kind == EngineKind::Container));
-    assert!(initial_engines.iter().any(|e| e.id == "oci" && e.kind == EngineKind::Container));
-    assert!(initial_engines.iter().any(|e| e.id == "apple-container" && e.kind == EngineKind::Container));
-    assert!(initial_engines.iter().any(|e| e.id == "kubernetes" && e.kind == EngineKind::Kubernetes));
-    assert!(initial_engines.iter().any(|e| e.id == "devcontainer" && e.kind == EngineKind::Container));
+    assert_eq!(initial_engines.len(), 12); // pnpm, npm, yarn, cargo, nx, iac, git, scw, gh, oci, apple-container, oasys
+    assert!(
+        initial_engines
+            .iter()
+            .any(|e| e.id == "oci" && e.kind == EngineKind::Container)
+    );
+    assert!(
+        initial_engines
+            .iter()
+            .any(|e| e.id == "apple-container" && e.kind == EngineKind::Container)
+    );
+    assert!(
+        initial_engines
+            .iter()
+            .any(|e| e.id == "oasys" && e.kind == EngineKind::Oasys)
+    );
 
     // Create a mock plugin source directory
     let plugin_src = dir.path().join("my-custom-plugin");
@@ -62,8 +72,12 @@ async fn test_plugin_installation_and_engine_sync() {
     manager.sync_engines(&registry, &pm).unwrap();
 
     let updated_engines = registry.list().await;
-    assert_eq!(updated_engines.len(), 15);
-    assert!(updated_engines.iter().any(|e| e.id == "tofu-custom" && e.kind == EngineKind::IaC));
+    assert_eq!(updated_engines.len(), 13);
+    assert!(
+        updated_engines
+            .iter()
+            .any(|e| e.id == "tofu-custom" && e.kind == EngineKind::IaC)
+    );
 
     // Verify permission was granted
     let grants = pm.list_grants(Some("my-tofu-ext")).unwrap();

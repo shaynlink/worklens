@@ -70,10 +70,24 @@ fn ops_navigation_and_cloud_process_engine_workspace_transitions() {
 
     let eng_fx = WorklensApp::reduce(
         &mut state,
-        DesktopEvent::Ops(OpsEvent::EngineSelectCategory(EngineCategoryFilter::Docker)),
+        DesktopEvent::Ops(OpsEvent::EngineSelectCategory(EngineCategoryFilter::Oasys)),
     );
     assert!(eng_fx.is_empty());
-    assert_eq!(state.ops.engine_category, EngineCategoryFilter::Docker);
+    assert_eq!(state.ops.engine_category, EngineCategoryFilter::Oasys);
+
+    let oasys_fx = WorklensApp::reduce(
+        &mut state,
+        DesktopEvent::Ops(OpsEvent::EngineExecuteAction {
+            engine_id: "oasys".to_owned(),
+            action: "doctor".to_owned(),
+            instance_id: String::new(),
+        }),
+    );
+    assert!(oasys_fx.iter().any(|effect| matches!(
+        effect,
+        DesktopEffect::QueryBackend { operation: Operation::EngineExecute, params, .. }
+        if params["callerId"] == "worklens" && params["action"] == "doctor"
+    )));
 
     let _ = WorklensApp::reduce(
         &mut state,
