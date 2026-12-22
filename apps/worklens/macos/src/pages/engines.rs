@@ -331,7 +331,8 @@ impl EnginesPageView {
                     doc.addSubview(button.view());
                     self.action_buttons.push(button);
                 }
-                y += 78.0;
+                let rows = oasys_actions().len().div_ceil(4);
+                y += f64::from(rows as u32) * 26.0;
             }
 
             for inst in eng.instances.iter().filter(|i| {
@@ -402,15 +403,18 @@ fn engine_actions() -> [(&'static str, &'static str, f64); 3] {
     ]
 }
 
-fn oasys_actions() -> [(&'static str, &'static str); 10] {
+fn oasys_actions() -> [(&'static str, &'static str); 13] {
     [
         ("Doctor", "doctor"),
         ("Manifest", "manifest-validate"),
         ("Services", "service-status"),
+        ("Cluster", "cluster-status"),
         ("CRI", "cri-status"),
+        ("Network", "cri-recover-network-dry-run"),
         ("Platform", "platform-status"),
         ("Tools", "platform-tools"),
         ("Routes", "gateway-routes"),
+        ("DNS", "dns-list"),
         ("State", "state-status"),
         ("Identity", "auth-whoami"),
         ("Plan", "env-apply-dry-run"),

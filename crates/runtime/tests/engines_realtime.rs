@@ -37,6 +37,11 @@ async fn test_realtime_engines_registration_and_discovery() {
             .supported_actions()
             .contains(&"env-apply-dry-run".to_string())
     );
+    assert!(
+        oasys
+            .supported_actions()
+            .contains(&"cri-recover-network-dry-run".to_string())
+    );
 }
 
 #[tokio::test]

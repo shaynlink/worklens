@@ -10,14 +10,20 @@ use worklens_core::{
     EngineKind, EngineRealtimeInstance, EngineRealtimeStatus, Repository, ToolStatus,
 };
 
-const OASYS_STATUS_COMMANDS: [(&str, &[&str]); 10] = [
+const OASYS_STATUS_COMMANDS: [(&str, &[&str]); 13] = [
     ("doctor", &["doctor"]),
     ("manifest-validate", &["validate", "--file", "oasys.yaml"]),
     ("service-status", &["service", "status"]),
+    ("cluster-status", &["cluster", "status"]),
     ("cri-status", &["cri", "status"]),
+    (
+        "cri-recover-network-dry-run",
+        &["cri", "recover-network", "--dry-run"],
+    ),
     ("platform-status", &["platform", "status"]),
     ("platform-tools", &["platform", "tools"]),
     ("gateway-routes", &["gateway", "routes"]),
+    ("dns-list", &["dns", "list"]),
     ("state-status", &["state", "status"]),
     ("auth-whoami", &["auth", "whoami"]),
     (
