@@ -10,10 +10,20 @@ use worklens_core::{
     EngineKind, EngineRealtimeInstance, EngineRealtimeStatus, Repository, ToolStatus,
 };
 
-const OASYS_STATUS_COMMANDS: [(&str, &[&str]); 3] = [
+const OASYS_STATUS_COMMANDS: [(&str, &[&str]); 10] = [
+    ("doctor", &["doctor"]),
+    ("manifest-validate", &["validate", "--file", "oasys.yaml"]),
     ("service-status", &["service", "status"]),
     ("cri-status", &["cri", "status"]),
     ("platform-status", &["platform", "status"]),
+    ("platform-tools", &["platform", "tools"]),
+    ("gateway-routes", &["gateway", "routes"]),
+    ("state-status", &["state", "status"]),
+    ("auth-whoami", &["auth", "whoami"]),
+    (
+        "env-apply-dry-run",
+        &["env", "apply", "--file", "oasys.yaml", "--dry-run"],
+    ),
 ];
 
 pub struct OasysEngine;
@@ -41,12 +51,10 @@ impl ToolingEngine for OasysEngine {
     }
 
     fn supported_actions(&self) -> Vec<String> {
-        vec![
-            "doctor".into(),
-            "service-status".into(),
-            "cri-status".into(),
-            "platform-status".into(),
-        ]
+        OASYS_STATUS_COMMANDS
+            .iter()
+            .map(|(action, _)| (*action).into())
+            .collect()
     }
 
     async fn detect(&self, root: &Path) -> Result<bool> {
@@ -82,24 +90,26 @@ impl ToolingEngine for OasysEngine {
             .map(|repository| PathBuf::from(&repository.path))
             .unwrap_or_else(|| PathBuf::from("/"));
         let report = command::run(&root, "oasys", &["doctor", "--json"]).await;
-        let instances = report
-            .ok()
-            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
-            .and_then(|value| value["checks"].as_array().cloned())
-            .unwrap_or_default()
-            .iter()
-            .map(|check| EngineRealtimeInstance {
-                id: check["name"].as_str().unwrap_or("unknown").to_owned(),
-                name: check["name"].as_str().unwrap_or("unknown").to_owned(),
-                status: check["status"].as_str().unwrap_or("unknown").to_owned(),
-                image: check["detail"].as_str().unwrap_or("").to_owned(),
-                created_at: String::new(),
-                ports: Vec::new(),
-                cpu_percent: None,
-                memory_usage_bytes: None,
-                memory_limit_bytes: None,
-            })
-            .collect::<Vec<_>>();
+        let mut instances = manifest_instance(&root).into_iter().collect::<Vec<_>>();
+        instances.extend(
+            report
+                .ok()
+                .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+                .and_then(|value| value["checks"].as_array().cloned())
+                .unwrap_or_default()
+                .iter()
+                .map(|check| EngineRealtimeInstance {
+                    id: check["name"].as_str().unwrap_or("unknown").to_owned(),
+                    name: check["name"].as_str().unwrap_or("unknown").to_owned(),
+                    status: check["status"].as_str().unwrap_or("unknown").to_owned(),
+                    image: check["detail"].as_str().unwrap_or("").to_owned(),
+                    created_at: String::new(),
+                    ports: Vec::new(),
+                    cpu_percent: None,
+                    memory_usage_bytes: None,
+                    memory_limit_bytes: None,
+                }),
+        );
         let healthy = instances
             .iter()
             .filter(|check| check.status == "ok")
@@ -110,7 +120,10 @@ impl ToolingEngine for OasysEngine {
         let summary = if instances.is_empty() {
             "Oasys doctor did not return a diagnostic report".into()
         } else {
-            format!("{healthy}/{} Oasys diagnostics healthy", instances.len())
+            format!(
+                "{healthy} healthy diagnostics · {} Oasys resources",
+                instances.len()
+            )
         };
 
         Ok(Some(EngineRealtimeStatus {
@@ -134,18 +147,35 @@ impl ToolingEngine for OasysEngine {
         _params: &serde_json::Value,
         _context: &EngineContext,
     ) -> Result<serde_json::Value> {
-        let args = match action {
-            "doctor" => &["doctor"] as &[&str],
-            _ => OASYS_STATUS_COMMANDS
-                .iter()
-                .find_map(|(name, args)| (*name == action).then_some(*args))
-                .ok_or_else(|| crate::error(format!("Unsupported Oasys action: {action}")))?,
-        };
+        let args = OASYS_STATUS_COMMANDS
+            .iter()
+            .find_map(|(name, args)| (*name == action).then_some(*args))
+            .ok_or_else(|| crate::error(format!("Unsupported Oasys action: {action}")))?;
         let output = command::run(Path::new(&repo.path), "oasys", args).await?;
         Ok(
             serde_json::json!({ "action": action, "output": String::from_utf8_lossy(&output).trim() }),
         )
     }
+}
+
+fn manifest_instance(root: &Path) -> Option<EngineRealtimeInstance> {
+    let path = root.join("oasys.yaml");
+    let content = std::fs::read(&path).ok()?;
+    let manifest = serde_yaml_ng::from_slice::<serde_yaml_ng::Value>(&content).ok()?;
+    let project = manifest["project"].as_str().unwrap_or("Oasys project");
+    let environment = manifest["environment"].as_str().unwrap_or("default");
+    let tld = manifest["tld"].as_str().unwrap_or("oasys");
+    Some(EngineRealtimeInstance {
+        id: "manifest".into(),
+        name: format!("{project} ({environment})"),
+        status: "declared".into(),
+        image: format!("oasys.yaml · .{tld}"),
+        created_at: String::new(),
+        ports: Vec::new(),
+        cpu_percent: None,
+        memory_usage_bytes: None,
+        memory_limit_bytes: None,
+    })
 }
 
 fn unavailable_status(engine: &OasysEngine, version: String) -> EngineRealtimeStatus {

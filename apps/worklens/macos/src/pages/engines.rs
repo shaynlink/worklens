@@ -302,6 +302,38 @@ impl EnginesPageView {
             doc.addSubview(&title);
             y += 24.0;
 
+            if eng.engine_id == "oasys" {
+                for (idx, &(label, action)) in oasys_actions().iter().enumerate() {
+                    let column = idx % 4;
+                    let row = idx / 4;
+                    let s = self.sender.clone();
+                    let eid = eng.engine_id.clone();
+                    let button = ActionButton::new(
+                        self.mtm,
+                        NSRect::new(
+                            NSPoint::new(
+                                8.0 + f64::from(column as u32) * 92.0,
+                                y + f64::from(row as u32) * 26.0,
+                            ),
+                            NSSize::new(86.0, 22.0),
+                        ),
+                        label,
+                        ButtonStyle::Secondary,
+                        theme,
+                        move || {
+                            s.dispatch(DesktopEvent::Ops(OpsEvent::EngineExecuteAction {
+                                engine_id: eid.clone(),
+                                action: (*action).to_owned(),
+                                instance_id: String::new(),
+                            }));
+                        },
+                    );
+                    doc.addSubview(button.view());
+                    self.action_buttons.push(button);
+                }
+                y += 78.0;
+            }
+
             for inst in eng.instances.iter().filter(|i| {
                 q.is_empty()
                     || i.name.to_ascii_lowercase().contains(&q)
@@ -319,26 +351,28 @@ impl EnginesPageView {
                 ));
                 doc.addSubview(&lbl);
 
-                for (act_lbl, act, ox) in engine_actions(&eng.engine_id) {
-                    let s = self.sender.clone();
-                    let eid = eng.engine_id.clone();
-                    let iid = inst.id.clone();
-                    let btn = ActionButton::new(
-                        self.mtm,
-                        NSRect::new(NSPoint::new(w - ox, y - 2.0), NSSize::new(66.0, 22.0)),
-                        act_lbl,
-                        ButtonStyle::Secondary,
-                        theme,
-                        move || {
-                            s.dispatch(DesktopEvent::Ops(OpsEvent::EngineExecuteAction {
-                                engine_id: eid.clone(),
-                                action: act.to_owned(),
-                                instance_id: iid.clone(),
-                            }));
-                        },
-                    );
-                    doc.addSubview(btn.view());
-                    self.action_buttons.push(btn);
+                if eng.engine_id != "oasys" {
+                    for (act_lbl, act, ox) in engine_actions() {
+                        let s = self.sender.clone();
+                        let eid = eng.engine_id.clone();
+                        let iid = inst.id.clone();
+                        let btn = ActionButton::new(
+                            self.mtm,
+                            NSRect::new(NSPoint::new(w - ox, y - 2.0), NSSize::new(66.0, 22.0)),
+                            act_lbl,
+                            ButtonStyle::Secondary,
+                            theme,
+                            move || {
+                                s.dispatch(DesktopEvent::Ops(OpsEvent::EngineExecuteAction {
+                                    engine_id: eid.clone(),
+                                    action: act.to_owned(),
+                                    instance_id: iid.clone(),
+                                }));
+                            },
+                        );
+                        doc.addSubview(btn.view());
+                        self.action_buttons.push(btn);
+                    }
                 }
                 y += 26.0;
             }
@@ -360,18 +394,25 @@ fn matches_category(filter: EngineCategoryFilter, id: &str, kind: &EngineKind) -
     }
 }
 
-fn engine_actions(engine_id: &str) -> [(&'static str, &'static str, f64); 3] {
-    if engine_id == "oasys" {
-        [
-            ("Doctor", "doctor", 220.0),
-            ("Services", "service-status", 148.0),
-            ("CRI", "cri-status", 76.0),
-        ]
-    } else {
-        [
-            ("Stop", "stop", 220.0),
-            ("Restart", "restart", 148.0),
-            ("Logs", "logs", 76.0),
-        ]
-    }
+fn engine_actions() -> [(&'static str, &'static str, f64); 3] {
+    [
+        ("Stop", "stop", 220.0),
+        ("Restart", "restart", 148.0),
+        ("Logs", "logs", 76.0),
+    ]
+}
+
+fn oasys_actions() -> [(&'static str, &'static str); 10] {
+    [
+        ("Doctor", "doctor"),
+        ("Manifest", "manifest-validate"),
+        ("Services", "service-status"),
+        ("CRI", "cri-status"),
+        ("Platform", "platform-status"),
+        ("Tools", "platform-tools"),
+        ("Routes", "gateway-routes"),
+        ("State", "state-status"),
+        ("Identity", "auth-whoami"),
+        ("Plan", "env-apply-dry-run"),
+    ]
 }

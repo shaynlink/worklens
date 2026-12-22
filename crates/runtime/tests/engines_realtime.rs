@@ -27,6 +27,16 @@ async fn test_realtime_engines_registration_and_discovery() {
     assert_eq!(oasys.id(), "oasys");
     assert_eq!(oasys.kind(), EngineKind::Oasys);
     assert!(oasys.binaries().contains(&"oasys".to_string()));
+    assert!(
+        oasys
+            .supported_actions()
+            .contains(&"gateway-routes".to_string())
+    );
+    assert!(
+        oasys
+            .supported_actions()
+            .contains(&"env-apply-dry-run".to_string())
+    );
 }
 
 #[tokio::test]
