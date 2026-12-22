@@ -689,6 +689,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
+name = "ferro-contracts"
+version = "0.1.0"
+dependencies = [
+ "ferro-domain",
+ "ferro-sdk",
+]
+
+[[package]]
+name = "ferro-devtools"
+version = "0.1.0"
+dependencies = [
+ "ferro-sdk",
+ "ferro-state",
+ "ferro-testkit",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ferro-domain"
 version = "0.1.0"
 
@@ -698,13 +717,16 @@ version = "0.1.0"
 dependencies = [
  "block2",
  "dispatch2",
+ "ferro-devtools",
  "ferro-sdk",
  "ferro-state",
+ "ferro-testkit",
  "objc2",
  "objc2-app-kit",
  "objc2-foundation",
  "objc2-quartz-core",
  "objc2-web-kit",
+ "serde_json",
 ]
 
 [[package]]
@@ -717,6 +739,17 @@ version = "0.1.0"
 dependencies = [
  "ferro-domain",
  "ferro-sdk",
+]
+
+[[package]]
+name = "ferro-testkit"
+version = "0.1.0"
+dependencies = [
+ "ferro-contracts",
+ "ferro-domain",
+ "ferro-sdk",
+ "ferro-state",
+ "serde",
 ]
 
 [[package]]
