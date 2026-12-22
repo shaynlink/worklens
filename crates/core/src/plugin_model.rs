@@ -12,7 +12,7 @@ pub enum EngineKind {
     Vcs,
     CloudCli,
     Container,
-    Kubernetes,
+    Oasys,
     Custom,
 }
 
@@ -134,4 +134,3 @@ pub struct EngineRealtimeStatus {
     pub summary: String,
     pub updated_at: String,
 }
-

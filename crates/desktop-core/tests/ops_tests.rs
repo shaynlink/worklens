@@ -70,10 +70,10 @@ fn ops_navigation_and_cloud_process_engine_workspace_transitions() {
 
     let eng_fx = WorklensApp::reduce(
         &mut state,
-        DesktopEvent::Ops(OpsEvent::EngineSelectCategory(EngineCategoryFilter::Docker)),
+        DesktopEvent::Ops(OpsEvent::EngineSelectCategory(EngineCategoryFilter::Oasys)),
     );
     assert!(eng_fx.is_empty());
-    assert_eq!(state.ops.engine_category, EngineCategoryFilter::Docker);
+    assert_eq!(state.ops.engine_category, EngineCategoryFilter::Oasys);
 
     let _ = WorklensApp::reduce(
         &mut state,

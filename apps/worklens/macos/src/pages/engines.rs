@@ -1,4 +1,4 @@
-//! Engines & Extensions page: realtime container/K8s/devcontainer telemetry, actions, logs & plugin installer.
+//! Engines & Extensions page: realtime Oasys and local-engine telemetry, actions, logs & plugin installer.
 
 use ferro_macos_runtime::MacosEventSender;
 use objc2::rc::Retained;
@@ -70,7 +70,7 @@ impl EnginesPageView {
         let search = SearchField::new(
             mtm,
             NSRect::new(NSPoint::new(w - 390.0, 8.0), NSSize::new(260.0, 26.0)),
-            "Filter containers/pods…",
+            "Filter Oasys and local engines…",
             move |q| ss.dispatch(DesktopEvent::Ops(OpsEvent::EngineFilterQuery(q))),
         );
         search
@@ -319,11 +319,7 @@ impl EnginesPageView {
                 ));
                 doc.addSubview(&lbl);
 
-                for (act_lbl, act, ox) in [
-                    ("Stop", "stop", 220.0),
-                    ("Restart", "restart", 148.0),
-                    ("Logs", "logs", 76.0),
-                ] {
+                for (act_lbl, act, ox) in engine_actions(&eng.engine_id) {
                     let s = self.sender.clone();
                     let eid = eng.engine_id.clone();
                     let iid = inst.id.clone();
@@ -356,16 +352,26 @@ fn matches_category(filter: EngineCategoryFilter, id: &str, kind: &EngineKind) -
     let lower = id.to_ascii_lowercase();
     match filter {
         EngineCategoryFilter::All => true,
-        EngineCategoryFilter::Docker => lower.contains("docker"),
         EngineCategoryFilter::Oci => {
             lower.contains("podman") || matches!(kind, EngineKind::Container)
         }
         EngineCategoryFilter::AppleContainer => lower.contains("apple"),
-        EngineCategoryFilter::Kubernetes => {
-            matches!(kind, EngineKind::Kubernetes)
-                || lower.contains("k8s")
-                || lower.contains("kubectl")
-        }
-        EngineCategoryFilter::Devcontainer => lower.contains("dev"),
+        EngineCategoryFilter::Oasys => matches!(kind, EngineKind::Oasys) || lower == "oasys",
+    }
+}
+
+fn engine_actions(engine_id: &str) -> [(&'static str, &'static str, f64); 3] {
+    if engine_id == "oasys" {
+        [
+            ("Doctor", "doctor", 220.0),
+            ("Services", "service-status", 148.0),
+            ("CRI", "cri-status", 76.0),
+        ]
+    } else {
+        [
+            ("Stop", "stop", 220.0),
+            ("Restart", "restart", 148.0),
+            ("Logs", "logs", 76.0),
+        ]
     }
 }

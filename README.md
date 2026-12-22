@@ -33,7 +33,7 @@ One shared engine (`worklens-runtime`, reached over a private Unix socket) power
 - **[Local work items](docs/work-items.md)**, [selected work context](docs/work-context.md) and [PR evidence dossiers](docs/work-evidence.md) with revision-protected history.
 - **[Human–agent decisions](docs/decisions.md)** and explicit agent declarations and presence, shared by desktop, CLI and MCP. No automatic execution.
 - **AuroraTerm**: a Metal terminal, docked in the cockpit or standalone, connected to the same runtime.
-- **Cloud, processes, engines and workspaces**: IaC, CI/CD and topology views, local process inspection with a `localhost`-only preview, and container/package-manager engines.
+- **Cloud, processes, engines and workspaces**: IaC, CI/CD and topology views, local process inspection with a `localhost`-only preview, Oasys, OCI and package-manager engines.
 
 ## Quick start
 

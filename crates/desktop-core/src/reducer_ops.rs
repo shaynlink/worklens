@@ -476,6 +476,7 @@ pub(crate) fn apply_ops_backend(state: &mut DesktopState, op: &Operation, data: 
             let logs = data
                 .get("data")
                 .and_then(|d| d.get("logs"))
+                .or_else(|| data.get("data").and_then(|d| d.get("output")))
                 .and_then(Value::as_str)
                 .unwrap_or(stdout);
             if !logs.is_empty() {
