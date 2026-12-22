@@ -103,20 +103,38 @@ async fn test_engine_permissions_and_mutating_actions() {
         trusted: false,
     };
 
-    // Oasys status commands are read-only and still require an explicit executable grant.
+    // Even the Worklens system caller cannot execute tools for an untrusted repository.
     let res = registry
         .execute(
             "oasys",
             "doctor",
             &serde_json::json!({}),
             &untrusted_repo,
-            "external_client",
+            "worklens",
             &pm,
         )
         .await;
 
+    assert!(res.is_err(), "Untrusted repository command must be denied");
+
+    let trusted_repo = Repository {
+        trusted: true,
+        ..untrusted_repo
+    };
+    let res = registry
+        .execute(
+            "oasys",
+            "not-a-command",
+            &serde_json::json!({}),
+            &trusted_repo,
+            "worklens",
+            &pm,
+        )
+        .await;
     assert!(
-        res.is_err(),
-        "Untrusted repository command without grant must be denied"
+        res.unwrap_err()
+            .to_string()
+            .contains("Unsupported Oasys action"),
+        "The Worklens Oasys caller should reach the builtin action dispatcher"
     );
 }
